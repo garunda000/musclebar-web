@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="MUSCLE BAR">
+<meta name="theme-color" content="#0E0E0E">
+<title>MUSCLE BAR</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+
+<div id="monitor" hidden>
+  <div id="monStage">
+    <div id="monNow">
+      <img id="monBg" alt="">
+      <div class="mn-inner">
+        <div class="mn-logo">MUSCLE BAR</div>
+        <div id="monJacket" class="mn-jacket"></div>
+        <div id="monTitle" class="mn-title"></div>
+        <div id="monArtist" class="mn-artist"></div>
+      </div>
+    </div>
+    <div id="monShankoText">シャンコ！</div>
+    <video id="monVideo" muted playsinline webkit-playsinline preload="auto"></video>
+  </div>
+  <div id="monOverlay" hidden></div>
+</div>
+
+<div id="start">
+  <div class="start-logo">MUSCLE BAR</div>
+  <button id="startBtn">スタート</button>
+</div>
+
+<input type="file" id="filePick" multiple hidden>
+<script src="app.js"></script>
+</body>
+</html>
