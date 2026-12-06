@@ -119,7 +119,8 @@ const S = {
 };
 const find = id => { for (const k in S.lib) { const r = S.lib[k].find(x => x.id === id); if (r) return r; } return null; };
 const castNames = () => ['未選択（キャスト追加）', ...S.casts.split('\n').map(s => s.trim()).filter(Boolean)];
-const isNarrow = () => innerWidth < 700;
+// 縦長でせまいときだけ縦積み。iPhone横向き（横長・高さが低い）は横並びのまま詰める
+const isNarrow = () => innerWidth < 700 && innerWidth <= innerHeight * 1.1;
 const stepColor = () => STEPS.find(s => s.id === S.step).color;
 
 async function loadLib() {
@@ -533,7 +534,7 @@ const jacket = (rec, size) =>
 function renderHeader() {
   const set = S.screen === 'settings';
   return `<header class="hdr">
-    <div class="logo">MUSCLE BAR</div><div class="sp"></div>
+    ${isNarrow() ? '<div class="logo">MUSCLE BAR</div><div class="sp"></div>' : renderSteps()}
     <button class="hbtn" style="--c:${C.purple}" data-act="openMonitor">${I.tv}<span class="tl">モニター</span></button>
     <button class="hbtn ${set ? 'on' : ''}" data-act="toggleSettings">${set ? I.x + '<span class="tl">閉じる</span>' : I.gear + '<span class="tl">設定</span>'}</button>
   </header>`;
@@ -646,20 +647,20 @@ const transport = () => `
   ${S.playing
     ? `<button class="tbtn pp stop" data-act="togglePlay">${I.stop}停止</button>`
     : `<button class="tbtn pp play" data-act="togglePlay" ${S.cur ? '' : 'disabled'}>${I.play}再生</button>`}`;
-const seButtons = () => SES.map(s => `<button class="se" style="--c:${s.color}" data-act="se" data-id="${s.id}">${I[s.icon]}${s.name}</button>`).join('');
+const seButtons = () => SES.map(s => `<button class="se" style="--c:${s.color}" data-act="se" data-id="${s.id}">${s.name}</button>`).join('');
 
 function renderSide() {
   const c = S.cur;
   return `<div class="sidep">
-    <div class="np">${jacket(c, 60)}<div class="tx"><div class="npt">${c ? esc(c.title) : '停止中'}</div>${c && c.artist ? `<div class="npa">${esc(c.artist)}</div>` : ''}</div></div>
+    <div class="np">${jacket(c, 48)}<div class="tx"><div class="npt">${c ? esc(c.title) : '停止中'}</div>${c && c.artist ? `<div class="npa">${esc(c.artist)}</div>` : ''}</div></div>
     <div class="prog"><input type="range" id="seek" min="0" max="1" step="0.1" value="0" ${c ? '' : 'disabled'}>
       <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div></div>
+    <div class="transport">${transport()}</div>
     <div class="modes">
       <button class="mode ${S.loop ? 'on' : ''}" data-act="toggleLoop">${I.repeat}ループ</button>
       <button class="mode ${S.shuffle ? 'on' : ''}" data-act="toggleShuffle">${I.shuffle}シャッフル</button>
     </div>
     ${fader('v')}
-    <div class="transport">${transport()}</div>
     <div class="ses">${seButtons()}</div>
   </div>`;
 }
@@ -692,7 +693,7 @@ function renderSettings() {
   };
   const seRows = SES.map(s => {
     const ov = S.lib.se.find(r => r.id === 'se_' + s.id);
-    return `<div class="serow" style="--c:${s.color}"><span class="nm">${I[s.icon]}${s.name}${ov ? `<span class="ct">${esc(ov.title)}</span>` : ''}</span>
+    return `<div class="serow" style="--c:${s.color}"><span class="nm">${s.name}${ov ? `<span class="ct">${esc(ov.title)}</span>` : ''}</span>
       <button class="sbtn" data-act="se" data-id="${s.id}">${I.play}</button>
       <button class="sbtn" data-act="seFile" data-id="${s.id}">差し替え</button>
       ${ov ? `<button class="sbtn" data-act="seReset" data-id="${s.id}">元に戻す</button>` : ''}</div>`;
@@ -713,7 +714,8 @@ function render() {
   document.querySelectorAll('[data-scroll]').forEach(el => { scroll[el.dataset.scroll] = [el.scrollTop, el.scrollLeft]; });
   const active = document.activeElement && document.activeElement.id === 'castsText';
   if (!active) {
-    app.innerHTML = renderHeader() + `<div class="body"><div class="left">${S.screen === 'settings' ? renderSettings() : renderSteps() + renderMain()}</div>
+    app.style.setProperty('--ac', S.screen === 'settings' ? '#8E8E93' : stepColor());
+    app.innerHTML = renderHeader() + `<div class="body"><div class="left">${S.screen === 'settings' ? renderSettings() : (isNarrow() ? renderSteps() : '') + renderMain()}</div>
       ${isNarrow() ? '' : `<aside class="side">${renderSide()}</aside>`}</div>${isNarrow() ? renderDock() : ''}`;
   }
   if (S.monOpen && S.overlay) renderOverlay();
@@ -737,10 +739,11 @@ function updateProgress() {
 }
 function updateVolumeUI() {
   const v = S.volume;
-  const col = S.mic ? C.red : v <= .001 ? '#333' : C.green;
+  const col = S.mic ? C.red : v <= .001 ? '#333' : '#fff';
   document.querySelectorAll('[data-fader]').forEach(f => {
     f.style.setProperty('--v', v);
     f.style.setProperty('--fc', col);
+    f.style.setProperty('--lc', S.mic || v < .12 ? '#fff' : '#000');
     f.querySelector('.vpct').textContent = Math.round(v * 100) + '%';
     f.querySelector('.vic').innerHTML = v <= .001 ? I.mute : I.speaker;
   });
