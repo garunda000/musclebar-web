@@ -672,16 +672,18 @@ function renderSidebar() {
   </aside>`;
 }
 
-// 下に浮かぶミニプレーヤー：曲名・再生バー・再生/停止・音量・効果音
+// 下に浮かぶ再生バー（Apple Music風の1本のバー）：左に再生/停止、中央に曲と再生バー、右に効果音と音量（再生バーと同じ長さ）
 function renderMini() {
   const c = S.cur;
+  const pp = S.playing
+    ? `<button class="mpp stop" data-act="togglePlay">${I.stop}</button>`
+    : `<button class="mpp play" data-act="togglePlay" ${c ? '' : 'disabled'}>${I.play}</button>`;
   return `<div class="mini">
-    <div class="m1">${jacket(c, 46)}
-      <div class="mt"><div class="npt">${c ? esc(c.title) : '停止中'}</div><div class="npa">${c && c.artist ? esc(c.artist) : 'MUSCLE BAR'}</div></div>
-      <div class="prog"><input type="range" id="seek" min="0" max="1" step="0.1" value="0" ${c ? '' : 'disabled'}>
-        <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div></div>
-      <div class="transport">${transport()}</div></div>
-    <div class="m2">${fader('h')}<div class="ses">${seButtons()}</div></div>
+    ${pp}${jacket(c, 52)}
+    <div class="mt"><span class="npt">${c ? esc(c.title) : '停止中'}</span><span class="npa">${c && c.artist ? esc(c.artist) : 'MUSCLE BAR'}</span></div>
+    <div class="ses">${seButtons()}</div>
+    <div class="mrow prog"><span id="pos">0:00</span><input type="range" id="seek" min="0" max="1" step="0.1" value="0" ${c ? '' : 'disabled'}><span id="dur">0:00</span></div>
+    <div class="mrow mvol"><span class="mvi"></span>${fader('h')}<span class="mvp"></span></div>
   </div>`;
 }
 
@@ -768,6 +770,11 @@ function updateVolumeUI() {
     f.style.setProperty('--lc', S.mic || v < .12 ? '#fff' : '#000');
     f.querySelector('.vpct').textContent = Math.round(v * 100) + '%';
     f.querySelector('.vic').innerHTML = v <= .001 ? I.mute : I.speaker;
+  });
+  document.querySelectorAll('.mvol').forEach(m => {
+    m.querySelector('.mvi').innerHTML = v <= .001 ? I.mute : I.speaker;
+    m.querySelector('.mvp').textContent = Math.round(v * 100) + '%';
+    m.classList.toggle('mic', !!S.mic);
   });
 }
 
