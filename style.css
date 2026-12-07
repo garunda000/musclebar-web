@@ -1,229 +1,211 @@
-/* MUSCLE BAR — 見た目（デザイン案8：すりガラス・1アクセント色）
+/* MUSCLE BAR — 見た目（デザイン案12：iPad純正ミュージック風）
+   黒い背景・左にすりガラス風のサイドバー・大きい見出し・細い線の曲リスト・下に浮かぶミニプレーヤー。
    色は「今のカテゴリ色」（--c / --ac）1色だけをアクセントに使い、ほかは白とグレー。マイク中だけ赤。
-   古いiPadでも重くならないよう、操作画面ではぼかし（backdrop-filter）は使わず半透明の重ね塗りで表現する */
+   古いiPadでも重くならないよう、操作画面ではぼかし（backdrop-filter）は使わない（モニターの操作パネルだけ使用） */
 :root {
-  --bg: #060609; --text: #fff; --sub: rgba(255,255,255,.6); --ter: rgba(255,255,255,.3); --sep: rgba(255,255,255,.12);
-  --glass: rgba(255,255,255,.08); --glass2: rgba(255,255,255,.14); --edge: rgba(255,255,255,.1); --edgeTop: rgba(255,255,255,.26);
-  --dark: #000; --card: rgba(255,255,255,.08); --panel: rgba(255,255,255,.05); --line: rgba(255,255,255,.12);
+  --bg: #000; --text: #fff; --sub: rgba(255,255,255,.55); --ter: rgba(255,255,255,.3); --sep: rgba(255,255,255,.1);
+  --fill: rgba(255,255,255,.1); --fill2: rgba(255,255,255,.16); --fill0: rgba(255,255,255,.05);
+  --side: rgba(44,44,48,.9); --edge: rgba(255,255,255,.08); --edgeTop: rgba(255,255,255,.18);
   --green: #2ECC71; --blue: #4C8DFF; --orange: #FF7A1A; --gold: #FFC83D; --purple: #A98BFF; --red: #E5262B;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
-  -webkit-font-smoothing: antialiased; font-weight: 600;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  -webkit-font-smoothing: antialiased; font-weight: 400;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   overscroll-behavior: none;
 }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
-button:active:not(:disabled) { transform: scale(.96); }
+button:active:not(:disabled) { transform: scale(.97); }
 button:disabled { cursor: default; }
 svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 svg.i.f { fill: currentColor; stroke: none; }
+.sp { flex: 1; }
 
 #app {
-  --ac: var(--gold);
-  height: 100dvh; display: flex; flex-direction: column; gap: 12px;
-  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-  background:
-    radial-gradient(ellipse 80% 60% at 50% 120%, rgba(0,0,0,.7), transparent 70%),
-    radial-gradient(ellipse 45% 40% at 30% -5%, color-mix(in srgb, var(--ac) 34%, transparent), transparent 70%),
-    radial-gradient(ellipse 40% 45% at 92% 15%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 60% at 5% 100%, rgba(60,60,110,.32), transparent 70%),
-    var(--bg);
+  --ac: var(--gold); --c: var(--ac);
+  height: 100dvh; display: flex; background: var(--bg);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
-/* ガラスの部品（共通） */
-.hbtn, .panel, .sidep, .tool, .guide, .chips, .pick-l, .fbtn, .se, .mode, .dock, .tbtn {
-  background: var(--glass); border: 1px solid var(--edge); border-top-color: var(--edgeTop);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 12px 32px rgba(0,0,0,.3);
-}
+/* ===== 左：サイドバー（純正と同じく小さめの文字・細い行） ===== */
+.sb { width: clamp(190px, 19vw, 230px); flex: none; margin: 10px; padding: 20px 8px 10px; display: flex; flex-direction: column; gap: 1px;
+  border-radius: 24px; background: var(--side); border: 1px solid var(--edge); border-top-color: var(--edgeTop);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.5); overflow-y: auto; scrollbar-width: none; }
+.sb::-webkit-scrollbar { display: none; }
+.sb-sec { padding: 16px 12px 6px; font-size: 11px; font-weight: 600; letter-spacing: .6px; color: var(--ter); }
+.sb-sec:first-child { padding-top: 0; }
+.sb-row { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 15px; font-weight: 500; letter-spacing: .2px; text-align: left; color: rgba(255,255,255,.85); flex: none; }
+.sb-row svg.i { width: 19px; height: 19px; color: var(--ac); stroke-width: 2; }
+.sb-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-row.on { background: var(--fill2); color: #fff; font-weight: 600; }
 
-/* ヘッダー（左にカテゴリのタブ、右にモニター・設定） */
-.hdr { display: flex; align-items: center; gap: 12px; height: 76px; flex: none; }
-.logo { font-size: 22px; font-weight: 800; letter-spacing: .5px; }
-.sp { flex: 1; }
-.hbtn { display: flex; align-items: center; gap: 8px; height: 76px; padding: 0 24px; border-radius: 999px; font-size: 16px; font-weight: 700; color: var(--text); white-space: nowrap; }
-.hbtn svg.i { width: 22px; height: 22px; }
-.hbtn.on { background: #fff; color: #000; }
+/* ===== 右：中身＋ミニプレーヤー ===== */
+.main { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; }
+.main > .left { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 26px 28px 156px 18px; }
+.ttl { margin: 0; flex: none; font-size: 30px; font-weight: 700; letter-spacing: .2px; }
+.panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
 
-.body { flex: 1; min-height: 0; display: flex; gap: 12px; }
-.left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.side { width: 300px; flex: none; }
+/* 曲一覧：プレイリスト画面 */
+.pl { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.pl::-webkit-scrollbar { display: none; }
+.pl-head { display: flex; align-items: flex-end; gap: 26px; flex: none; }
+.pl-art { width: 180px; height: 180px; flex: none; border-radius: 12px; display: grid; place-items: center; color: rgba(255,255,255,.85);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 85%, white), color-mix(in srgb, var(--c) 60%, black)); box-shadow: 0 16px 40px rgba(0,0,0,.6); }
+.pl-art svg.i { width: 70px; height: 70px; }
+.pl-hx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pl-h1 { font-size: 26px; font-weight: 700; letter-spacing: .2px; }
+.pl-h2 { font-size: 18px; color: var(--c); }
+.pl-h3 { font-size: 13px; color: var(--sub); margin-bottom: 14px; }
+.modes { display: flex; gap: 14px; flex: none; }
+.pl-hx .modes { max-width: 360px; }
+.mode { flex: 1; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--sub); background: var(--fill0); white-space: nowrap; }
+.mode.on { color: var(--c); background: var(--fill); }
+.pl-list { display: flex; flex-direction: column; }
+.tr { position: relative; display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 10px; border-radius: 8px; text-align: left; font-size: 13px; letter-spacing: .1px; flex: none; }
+.tr + .tr::before { content: ''; position: absolute; top: 0; left: 82px; right: 10px; height: 1px; background: var(--sep); }
+.tr.on, .tr.on + .tr { }
+.tr.on::before, .tr.on + .tr::before { display: none; }
+.tr .no { width: 22px; flex: none; display: flex; justify-content: flex-end; color: var(--sub); font-variant-numeric: tabular-nums; }
+.tr .t { flex: 2; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr .ar { flex: 1; min-width: 0; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr.on { background: var(--fill); }
+.tr.on .t { color: var(--c); font-weight: 600; }
+.tr.on .no { color: var(--c); }
 
-/* カテゴリ：1本のガラスのバー。選んでいるタブだけカテゴリ色で光る */
-.steps {
-  display: flex; gap: 4px; flex: 1; min-width: 0; height: 76px; padding: 6px; border-radius: 999px;
-  background: rgba(255,255,255,.07); border: 1px solid var(--edge); border-top-color: var(--edgeTop);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -10px 24px rgba(0,0,0,.25), 0 10px 30px rgba(0,0,0,.35);
-}
-.step { position: relative; flex: 1; min-width: 0; height: 100%; border-radius: 999px; font-size: 22px; font-weight: 800; letter-spacing: 1px;
-  color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; }
-.step + .step::before { content: ''; position: absolute; left: -2px; top: 30%; bottom: 30%; width: 1px; background: rgba(255,255,255,.14); }
-.step.on + .step::before, .step.on::before { display: none; }
-.step.on {
-  color: #000; letter-spacing: 1.5px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 60%, white) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 80%, black) 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 0 rgba(0,0,0,.18), 0 0 0 1px rgba(255,255,255,.35),
-    0 6px 18px color-mix(in srgb, var(--c) 55%, transparent), 0 0 44px color-mix(in srgb, var(--c) 35%, transparent);
-}
-.step.on::after { content: ''; position: absolute; left: 8%; right: 8%; top: 2px; height: 46%; border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0)); pointer-events: none; }
-
-.panel {
-  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 32px;
-  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
-}
-
-/* 曲一覧（番号つき） */
-.songs { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px 24px; align-content: start; counter-reset: tr; -webkit-overflow-scrolling: touch; }
-.song { position: relative; display: flex; align-items: center; gap: 12px; height: 66px; padding: 0 10px; border-radius: 14px; text-align: left; counter-increment: tr; }
-.song::before { content: counter(tr); width: 22px; flex: none; text-align: right; color: var(--sub); font-size: 14px; font-variant-numeric: tabular-nums; }
-.song::after { content: ''; position: absolute; bottom: -2px; left: 100px; right: 10px; height: 1px; background: var(--sep); }
-.song.on { background: var(--glass2); }
-.song.on::before { content: '♪'; color: var(--text); }
-.song .t { flex: 1; min-width: 0; font-size: 17px; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.song.on .t { font-weight: 700; }
-.song .now { color: var(--text); font-size: 20px; display: flex; }
-
-.jk { flex: none; border-radius: 16%; overflow: hidden; background: rgba(255,255,255,.1); display: grid; place-items: center; color: var(--sub); box-shadow: 0 4px 12px rgba(0,0,0,.45); }
+.jk { flex: none; border-radius: 6px; overflow: hidden; background: var(--fill); display: grid; place-items: center; color: var(--sub); }
 .jk img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-size: 18px; font-weight: 700; text-align: center; }
+.empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-size: 18px; font-weight: 600; text-align: center; }
 .empty .warn { color: var(--sub); font-size: 34px; }
-.pill { height: 48px; padding: 0 26px; border-radius: 999px; font-size: 18px; font-weight: 800; background: #fff; color: #000; display: inline-flex; align-items: center; gap: 8px; }
+.pill { height: 48px; padding: 0 26px; border-radius: 12px; font-size: 18px; font-weight: 600; background: var(--fill); color: var(--c); display: inline-flex; align-items: center; gap: 8px; }
 
-/* 流れ */
+/* ===== 流れ（生絞り・シャンコ） ===== */
 .flowtop { display: flex; align-items: center; gap: 8px; flex: none; }
-.chips { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 16px; background: rgba(0,0,0,.25); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; box-shadow: none; }
+.chips { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: var(--fill0); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
-.chip { flex: 1 1 0; min-width: max-content; display: flex; align-items: center; justify-content: center; gap: 4px; height: 38px; padding: 0 8px; border-radius: 12px; color: var(--sub); font-size: 14px; font-weight: 600; white-space: nowrap; }
-.chip.done { color: var(--text); }
-.chip.now { background: #fff; color: #000; font-weight: 800; box-shadow: 0 0 18px rgba(255,255,255,.35); }
+.chip { flex: 1 1 0; min-width: max-content; display: flex; align-items: center; justify-content: center; height: 34px; padding: 0 8px; border-radius: 8px; color: var(--ter); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.chip.done { color: var(--sub); }
+.chip.now { background: var(--fill2); color: var(--text); }
 .chev { display: none; }
-.tool { display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 700; white-space: nowrap; flex: none; color: var(--text); box-shadow: none; }
-.tool.free.on { background: #fff; color: #000; }
-.guide { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 18px; border-radius: 18px; background: rgba(0,0,0,.25); flex: none; box-shadow: none; }
-.guide .tag { height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.14); color: var(--sub); font-size: 13px; font-weight: 700; display: flex; align-items: center; white-space: nowrap; }
-.guide .gt { color: var(--text); font-size: 21px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 10px; background: var(--fill); font-size: 14px; font-weight: 600; white-space: nowrap; flex: none; color: var(--c); }
+.tool.free.on { background: var(--c); color: #000; }
+.guide { display: flex; align-items: center; gap: 12px; min-height: 40px; flex: none; }
+.guide .tag { font-size: 13px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+.guide .gt { font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.fbtn {
-  flex: 1; min-width: 0; height: 100%; border-radius: 30px; font-size: 28px; font-weight: 800; letter-spacing: .5px; line-height: 1.25; text-align: center; color: var(--text);
-  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
-}
-.fbtn:disabled { color: var(--ter); background: rgba(255,255,255,.03); border-color: rgba(255,255,255,.07); box-shadow: none; }
-/* 次に押すボタン：カテゴリ色でゆっくり光る */
-.fbtn.next, .mic.next {
-  color: #000; border-color: rgba(255,255,255,.55);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, white), var(--c) 40%, color-mix(in srgb, var(--c) 82%, black));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 10px 34px color-mix(in srgb, var(--c) 50%, transparent);
-  animation: glow 1.8s ease-in-out infinite;
-}
-@keyframes glow { 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 0 0 6px color-mix(in srgb, var(--c) 22%, transparent), 0 10px 60px color-mix(in srgb, var(--c) 75%, transparent); } }
+.fbtn { flex: 1; min-width: 0; height: 100%; border-radius: 18px; font-size: 21px; font-weight: 700; letter-spacing: .3px; line-height: 1.25; text-align: center; color: var(--text); background: var(--fill); }
+.fbtn:disabled { color: var(--ter); background: var(--fill0); }
+/* 次に押すボタン：カテゴリ色でぬる */
+.fbtn.next, .mic.next { background: var(--c); color: #000; box-shadow: 0 8px 28px color-mix(in srgb, var(--c) 35%, transparent); }
 .mic { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-.mic svg.i { width: 44px; height: 44px; }
-/* マイク中：赤く光る */
-.mic.live {
-  color: #fff; border-color: rgba(255,255,255,.5);
-  background: linear-gradient(180deg, #ff5a5e, var(--red) 45%, #b3151a);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 10px 34px rgba(229,38,43,.6);
-  animation: live 1.2s ease-in-out infinite;
-}
-@keyframes live { 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 6px rgba(229,38,43,.25), 0 10px 60px rgba(229,38,43,.9); } }
-.mic .ml { font-size: 23px; white-space: nowrap; }
+.mic svg.i { width: 34px; height: 34px; }
+.mic .ml { font-size: 18px; white-space: nowrap; }
+/* マイク中：赤 */
+.mic.live { background: var(--red); color: #fff; box-shadow: 0 8px 30px rgba(229,38,43,.55); animation: live 1.2s ease-in-out infinite; }
+@keyframes live { 50% { box-shadow: 0 0 0 6px rgba(229,38,43,.25), 0 8px 50px rgba(229,38,43,.85); } }
 
-.shibori-btns { display: flex; gap: 14px; height: 280px; flex: none; }
-.shanko-btns { display: flex; gap: 14px; height: 204px; flex: none; }
-.shanko-btns .intro { flex: 0 0 180px; }
+.shibori-btns { display: flex; gap: 14px; height: 260px; flex: none; }
+.shanko-btns { display: flex; gap: 14px; height: 170px; flex: none; }
+.shanko-btns .intro { flex: 0 0 170px; }
 .shanko-btns .grp { flex: 1; display: flex; gap: 14px; }
-@media (max-width: 1050px) { .fbtn { font-size: 21px; } .mic .ml { font-size: 17px; } .shanko-btns .intro { flex-basis: 130px; } .guide .gt { font-size: 17px; } }
 
-.picks { flex: 1; min-height: 0; display: flex; gap: 12px; }
+.picks { flex: 1; min-height: 0; display: flex; gap: 22px; }
 .pick { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.pick-h { font-size: 15px; font-weight: 600; color: var(--sub); padding-left: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pick-h b { color: var(--text); }
-.pick-l { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 0; border-radius: 22px; background: rgba(0,0,0,.22); display: flex; flex-direction: column; box-shadow: none; }
-.pick-l.need { border-color: rgba(255,255,255,.5); box-shadow: 0 0 0 1px rgba(255,255,255,.3); }
+.pick-h { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick-h b { color: var(--c); font-weight: 400; font-size: 14px; }
+.pick-l { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; scrollbar-width: none; }
+.pick-l::-webkit-scrollbar { display: none; }
+.pick-l.need { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent); border-radius: 10px; }
 .pick-l.off { opacity: .45; pointer-events: none; }
-.prow { position: relative; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 16px; text-align: left; flex: none; }
-.prow + .prow::before { content: ''; position: absolute; top: 0; left: 64px; right: 16px; height: 1px; background: var(--sep); }
-.prow .n { flex: 1; min-width: 0; font-size: 17px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.prow.on .n { font-weight: 700; }
-.prow .ck { color: #fff; font-size: 20px; display: flex; }
+.prow { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 4px; text-align: left; flex: none; }
+.prow + .prow::before { content: ''; position: absolute; top: 0; left: 52px; right: 0; height: 1px; background: var(--sep); }
+.prow .n { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prow.on .n { font-weight: 600; }
+.prow .ck { color: var(--c); font-size: 20px; display: flex; }
 
-/* 右：再生中（ジャケットは小さく曲名の左。再生ボタンは再生バーの下） */
-.sidep { height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 30px; }
-.np { display: flex; align-items: center; gap: 12px; flex: none; }
-.np .jk { border-radius: 9px; }
-.np .tx { flex: 1; min-width: 0; }
-.npt { font-size: 18px; font-weight: 800; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.npa { font-size: 15px; font-weight: 500; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1050px) {
+  .fbtn { font-size: 18px; } .mic .ml { font-size: 15px; } .shanko-btns .intro { flex-basis: 120px; } .guide .gt { font-size: 17px; }
+  .pl-art { width: 150px; height: 150px; }
+}
+
+/* ===== 下：ミニプレーヤー（上の段：曲・再生バー・再生/停止、下の段：長い音量バー・効果音） ===== */
+.mini { position: absolute; left: 12px; right: 14px; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; padding: 12px 14px;
+  border-radius: 24px; background: rgba(48,48,52,.94); border: 1px solid var(--edge); border-top-color: var(--edgeTop); box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+.m1 { display: flex; align-items: center; gap: 14px; height: 52px; }
+.m1 > .jk { border-radius: 8px; }
+.m2 { display: flex; align-items: center; gap: 14px; height: 48px; }
+.mt { width: 180px; flex: none; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.npt { font-size: 14px; font-weight: 600; letter-spacing: .1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.npa { font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prog { flex: none; }
-.prog input { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; margin: 0; background: transparent; }
-.prog input::-webkit-slider-runnable-track { height: 7px; border-radius: 4px; background: rgba(255,255,255,.2); }
-.prog input::-moz-range-track { height: 7px; border-radius: 4px; background: rgba(255,255,255,.2); }
-.prog input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.55); }
-.prog input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; }
-.prog input:disabled::-webkit-slider-thumb { background: var(--ter); box-shadow: none; }
-.times { display: flex; justify-content: space-between; font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
-.modes { display: flex; gap: 8px; flex: none; }
-.mode { flex: 1; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--sub); box-shadow: none; }
-.mode.on { background: rgba(255,255,255,.9); color: #000; }
+.m1 .prog { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.m1 .prog input { flex: 1; }
+.m1 .times { gap: 4px; }
+.m1 .times span:first-child::after { content: " /"; }
+.prog input { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; margin: 0; background: transparent; }
+.prog input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); }
+.prog input::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); }
+.prog input::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; }
+.prog input::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
+.prog input:disabled::-webkit-slider-thumb { background: var(--ter); }
+.times { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* 音量バー（縦長・太いガラスのスライダー） */
-.fader { position: relative; overflow: hidden; touch-action: none; --v: .7; --fc: #fff;
-  background: rgba(255,255,255,.1); border: 1px solid var(--edge); border-top-color: var(--edgeTop); box-shadow: inset 0 8px 20px rgba(0,0,0,.35); }
+/* 再生／停止 */
+.transport { display: flex; gap: 8px; flex: none; }
+.tbtn { flex: 1; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; background: var(--fill); }
+.tbtn svg.i { width: 18px; height: 18px; }
+.tbtn:disabled { color: var(--ter); }
+.mini .transport { width: 112px; height: 48px; }
+.mini .tbtn { height: 48px; font-size: 15px; background: #fff; color: #000; }
+.mini .tbtn:disabled { background: var(--fill); color: var(--ter); }
+.mini .tbtn svg.i { width: 18px; height: 18px; }
+
+/* 音量バー */
+.fader { position: relative; overflow: hidden; touch-action: none; --v: .7; --fc: #fff; }
 .fader .fill { position: absolute; background: var(--fc); }
 .fader .knob { display: none; }
-.fader .lab { position: absolute; display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 800; color: var(--lc, #fff); pointer-events: none; font-variant-numeric: tabular-nums; }
-.fader .lab svg { width: 20px; height: 20px; }
-.fader.v { flex: 1; min-height: 120px; width: 110px; align-self: center; border-radius: 34px; }
-.fader.v .fill { left: 0; right: 0; bottom: 0; height: calc(var(--v) * 100%); }
-.fader.v .lab { left: 0; right: 0; bottom: 18px; justify-content: center; flex-direction: column; gap: 4px; }
-.fader.h { border-radius: 999px; }
+.fader .lab { position: absolute; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: var(--lc, #fff); pointer-events: none; font-variant-numeric: tabular-nums; }
+.fader .lab svg { width: 18px; height: 18px; }
+.fader.h { border-radius: 999px; background: rgba(255,255,255,.14); }
 .fader.h .fill { top: 0; bottom: 0; left: 0; width: calc(var(--v) * 100%); }
-.fader.h .lab { left: 16px; right: 16px; top: 0; bottom: 0; justify-content: space-between; font-size: 15px; }
-
-/* 最初から・再生／停止（小さめのカプセル） */
-.transport { display: flex; gap: 8px; height: 44px; flex: none; }
-.tbtn { flex: 1; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--text); box-shadow: none; white-space: nowrap; }
-.tbtn svg.i { width: 18px; height: 18px; }
-.tbtn.play { background: #fff; color: #000; box-shadow: 0 6px 20px rgba(255,255,255,.18); }
-.tbtn.play:disabled { background: var(--glass); color: var(--ter); box-shadow: none; }
-.tbtn.stop { color: #fff; }
-.tbtn.stop svg.i { color: #FF453A; }
+.fader.h .lab { left: 14px; right: 14px; top: 0; bottom: 0; justify-content: space-between; }
+.mini .fader.h { flex: 1; min-width: 220px; height: 44px; }
 
 /* 効果音：全部同じ色・アイコンなし */
 .ses { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
-.se { height: 50px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; white-space: nowrap; color: var(--text); box-shadow: none; }
-@media (max-width: 1050px) { .se { font-size: 13px; } }
+.se { height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; letter-spacing: .2px; white-space: nowrap; color: var(--text); background: var(--fill); overflow: hidden; }
+.mini .ses { flex: none; display: flex; gap: 8px; }
+.mini .se { width: 112px; height: 44px; font-size: 14px; padding: 0 6px; }
+@media (max-width: 1050px) { .mt { width: 140px; } .mini .se { width: 92px; font-size: 13px; } }
 
-/* 設定 */
-.settings { overflow-y: auto; gap: 18px; }
-.sec h2 { margin: 0 0 10px; font-size: 24px; font-weight: 800; }
-.cat { margin-bottom: 12px; border-radius: 20px; background: rgba(0,0,0,.22); padding: 12px 14px; }
+/* ===== 設定 ===== */
+.settings { overflow-y: auto; gap: 22px; scrollbar-width: none; }
+.settings::-webkit-scrollbar { display: none; }
+.sec h2 { margin: 0 0 10px; font-size: 22px; font-weight: 700; }
+.cat { margin-bottom: 12px; border-radius: 14px; background: var(--fill0); padding: 12px 14px; }
 .cat-h { display: flex; align-items: center; gap: 10px; }
-.cat-h .nm { font-size: 18px; font-weight: 800; }
-.cat-h .nm::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--c); vertical-align: middle; }
-.cat-h .ct { font-size: 15px; color: var(--sub); font-weight: 700; }
-.add { height: 38px; padding: 0 16px; border-radius: 999px; background: #fff; color: #000; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+.cat-h .nm { font-size: 17px; font-weight: 700; }
+.cat-h .ct { font-size: 15px; color: var(--sub); }
+.add { height: 38px; padding: 0 16px; border-radius: 10px; background: var(--fill); color: var(--ac); font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .rows { display: flex; flex-direction: column; margin-top: 8px; }
 .row { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 4px; }
 .row + .row::before { content: ''; position: absolute; top: 0; left: 50px; right: 0; height: 1px; background: var(--sep); }
-.row .n { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row .thumb { width: 64px; height: 36px; border-radius: 8px; object-fit: cover; background: #000; flex: none; }
-.ibtn { width: 38px; height: 34px; border-radius: 999px; background: var(--glass); display: grid; place-items: center; color: var(--sub); flex: none; }
+.row .n { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .thumb { width: 64px; height: 36px; border-radius: 6px; object-fit: cover; background: #111; flex: none; }
+.ibtn { width: 38px; height: 34px; border-radius: 10px; background: var(--fill); display: grid; place-items: center; color: var(--sub); flex: none; }
 .ibtn.del { color: #FF453A; }
 .ibtn:disabled { opacity: .3; }
-textarea { width: 100%; min-height: 150px; border-radius: 18px; background: rgba(0,0,0,.25); color: var(--text); border: 1px solid var(--edge); font: inherit; font-size: 17px; padding: 12px 14px; -webkit-user-select: text; user-select: text; }
-.serow { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 18px; background: rgba(0,0,0,.22); margin-bottom: 8px; }
-.serow .nm { flex: 1; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+textarea { width: 100%; min-height: 150px; border-radius: 14px; background: var(--fill0); color: var(--text); border: 1px solid var(--edge); font: inherit; font-size: 17px; padding: 12px 14px; -webkit-user-select: text; user-select: text; }
+.serow { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: var(--fill0); margin-bottom: 8px; }
+.serow .nm { flex: 1; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .serow .ct { font-size: 13px; color: var(--sub); }
-.sbtn { height: 36px; padding: 0 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--edge); font-size: 14px; font-weight: 700; display: flex; align-items: center; }
-.store { font-size: 16px; font-weight: 700; color: var(--sub); }
-.busy { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 22px; border-radius: 999px; background: #fff; color: #000; font-weight: 800; font-size: 16px; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.sbtn { height: 36px; padding: 0 14px; border-radius: 10px; background: var(--fill); font-size: 14px; font-weight: 600; display: flex; align-items: center; color: var(--ac); }
+.store { font-size: 16px; color: var(--sub); }
+.busy { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 22px; border-radius: 999px; background: #fff; color: #000; font-weight: 700; font-size: 16px; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 
-/* モニター */
+/* ===== モニター ===== */
 #monitor { position: fixed; inset: 0; z-index: 20; background: #000; }
 #monitor[hidden] { display: none; }
 #monStage { position: absolute; inset: 0; }
@@ -246,117 +228,108 @@ textarea { width: 100%; min-height: 150px; border-radius: 18px; background: rgba
 /* モニターの操作パネル：映像の上に浮くすりガラス */
 #monOverlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
 #monOverlay[hidden] { display: none; }
-.ovp { pointer-events: auto; border-radius: 32px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
-  background: rgba(30,30,34,.55); border: 1px solid var(--edge); border-top-color: var(--edgeTop);
+.ovp { pointer-events: auto; border-radius: 26px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+  background: rgba(40,40,44,.7); border: 1px solid var(--edge); border-top-color: var(--edgeTop);
   -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: 0 20px 50px rgba(0,0,0,.5); }
 .ov-top { display: flex; align-items: center; gap: 8px; }
-.obtn { height: 44px; padding: 0 18px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; background: var(--glass); border: 1px solid var(--edge); color: var(--text); white-space: nowrap; }
-.obtn.on, .obtn.back { background: rgba(255,255,255,.92); color: #000; border-color: transparent; }
+.obtn { height: 44px; padding: 0 18px; border-radius: 12px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; background: var(--fill); color: var(--text); white-space: nowrap; }
+.obtn.on, .obtn.back { background: rgba(255,255,255,.92); color: #000; }
 .obtn:disabled { opacity: .35; }
 .ov-row { display: flex; align-items: center; gap: 10px; }
-.ov-lab { width: 96px; flex: none; font-size: 14px; font-weight: 700; color: var(--sub); }
+.ov-lab { width: 96px; flex: none; font-size: 14px; font-weight: 600; color: var(--sub); }
 .thumbs { flex: 1; min-width: 0; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
 .thumbs::-webkit-scrollbar { display: none; }
 .vc { width: 150px; flex: none; display: flex; flex-direction: column; gap: 4px; }
-.vc .th { width: 100%; aspect-ratio: 16/9; border-radius: 14px; background: #000; overflow: hidden; display: grid; place-items: center; color: var(--sub); }
+.vc .th { width: 100%; aspect-ratio: 16/9; border-radius: 10px; background: #000; overflow: hidden; display: grid; place-items: center; color: var(--sub); }
 .vc .th img { width: 100%; height: 100%; object-fit: cover; }
 .vc.on .th { box-shadow: 0 0 0 3px #fff; }
-.vc .vn { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.vc .vn { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 .vc.on .vn { font-weight: 700; }
 .ov-line { display: flex; align-items: stretch; gap: 8px; height: 54px; }
 .ov-line .tbtn { flex: 0 0 120px; height: auto; }
 .ov-line .fader.h { flex: 1; min-width: 160px; }
 .ov-line .se { flex: 0 0 auto; height: auto; padding: 0 16px; font-size: 14px; }
 .ov-flow { display: flex; gap: 10px; height: 80px; }
-.ov-flow .fbtn { font-size: 20px; border-radius: 24px; }
+.ov-flow .fbtn { font-size: 20px; }
 .ov-flow .mic svg.i { width: 26px; height: 26px; }
 .ov-flow .mic .ml { font-size: 17px; }
 .ov-flow .mic { flex-direction: row; gap: 10px; }
 
 /* スタート */
-#start { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px;
-  background: radial-gradient(ellipse 60% 50% at 50% 0%, color-mix(in srgb, var(--gold) 30%, transparent), transparent 70%), var(--bg); }
+#start { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; background: var(--bg); }
 #start[hidden] { display: none; }
 .start-logo { font-size: 48px; font-weight: 800; letter-spacing: 6px; }
-#startBtn { height: 88px; padding: 0 80px; border-radius: 999px; color: #000; font-size: 32px; font-weight: 800;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 55%, white), var(--gold) 40%, color-mix(in srgb, var(--gold) 82%, black));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 0 40px color-mix(in srgb, var(--gold) 50%, transparent); }
+#startBtn { height: 80px; padding: 0 80px; border-radius: 999px; color: #000; font-size: 30px; font-weight: 700; background: var(--gold); box-shadow: 0 0 40px color-mix(in srgb, var(--gold) 40%, transparent); }
 
-/* ===== ウィンドウの大きさに合わせる ===== */
-.side { width: clamp(240px, 27vw, 310px); }
-.step { font-size: clamp(14px, 1.9vw, 22px); }
-
-/* 高さが低いとき */
-@media (max-height: 640px) {
-  #app { gap: 8px; }
-  .hdr, .steps, .hbtn { height: 56px; }
-  .panel, .sidep { padding: 10px; gap: 8px; }
-  .shanko-btns { height: 110px; }
-  .shibori-btns { height: 150px; }
-  .guide { height: 40px; } .guide .gt { font-size: 16px; }
-  .transport { height: 40px; }
-  .se { height: 40px; }
-  .mode { height: 32px; }
-  .song { height: 56px; }
-  .mic svg.i { width: 26px; height: 26px; }
-}
-/* 中くらいの幅 */
-@media (max-width: 900px) {
-  .tool .tl { display: none; }
-  .tool { padding: 0 12px; }
-  .guide .tag { display: none; }
-  .se { font-size: 12px; }
-  .hbtn { padding: 0 16px; }
-  .hbtn .tl { display: none; }
+/* ===== 高さが低いとき（横長の小さめの画面） ===== */
+@media (max-height: 700px) {
+  .main > .left { padding-top: 16px; gap: 10px; }
+  .ttl { font-size: 28px; }
+  .pl-art { width: 130px; height: 130px; }
+  .pl-h1 { font-size: 24px; } .pl-h2 { font-size: 18px; } .pl-h3 { margin-bottom: 8px; }
+  .shanko-btns { height: 120px; }
+  .shibori-btns { height: 160px; }
+  .mic svg.i { width: 28px; height: 28px; }
 }
 
-/* 幅がせまいとき（縦長） */
-.dock { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 24px; }
-.icon-t { width: 40px; height: 34px; border-radius: 999px; display: grid; place-items: center; background: var(--glass); color: var(--sub); flex: none; }
-.icon-t.on { background: #fff; color: #000; }
-.dock .npt { font-size: 15px; -webkit-line-clamp: 1; }
-.dock .prog input { height: 18px; }
-.dock .times { margin-top: -2px; }
-.dock-row { display: flex; gap: 8px; height: 46px; }
-.dock-row .transport { flex: none; width: 190px; height: auto; gap: 6px; }
-.dock-row .tbtn { font-size: 12px; }
-.dock-row .fader.h { flex: 1; }
-.dock .ses { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.dock .se { height: 42px; font-size: 12px; }
-
-body.narrow #app { gap: 8px; padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
-body.narrow .hdr { height: 40px; gap: 8px; }
-body.narrow .logo { font-size: 18px; }
-body.narrow .hbtn { padding: 0 12px; height: 38px; }
-body.narrow .hbtn .tl { display: none; }
-body.narrow .steps { flex: none; height: 52px; padding: 4px; gap: 2px; }
-body.narrow .step { font-size: 14px; letter-spacing: 0; }
-body.narrow .panel { padding: 10px; gap: 8px; border-radius: 20px; }
-body.narrow .songs { grid-template-columns: 1fr; gap: 2px; }
-body.narrow .song { height: 58px; }
-body.narrow .song::after { left: 88px; }
-body.narrow .song .jk { width: 42px !important; height: 42px !important; }
+/* ===== 幅がせまいとき（iPhone縦・縦長のウィンドウ）：上にカテゴリのタブ、下に再生・音量・効果音 ===== */
+body.narrow #app { flex-direction: column; gap: 8px; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.hdr { display: flex; align-items: center; gap: 8px; height: 40px; flex: none; }
+.logo { font-size: 18px; font-weight: 800; letter-spacing: .5px; }
+.hbtn { display: flex; align-items: center; justify-content: center; width: 44px; height: 38px; border-radius: 10px; background: var(--fill); color: var(--ac); }
+.hbtn .tl { display: none; }
+.hbtn.on { background: #fff; color: #000; }
+.steps { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--fill0); flex: none; height: 50px; }
+.step { flex: 1; min-width: 0; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; }
+.step.on { background: var(--c); color: #000; font-weight: 700; }
+body.narrow .body { flex: 1; min-height: 0; display: flex; }
+body.narrow .left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+body.narrow .panel { overflow-y: auto; gap: 8px; }
+body.narrow .panel > * { flex-shrink: 0; }
+body.narrow .panel > .pl, body.narrow .panel > .empty { flex-shrink: 1; }
+body.narrow .pl-head { display: none; }
+body.narrow .tr { min-height: 52px; gap: 10px; padding: 0 6px; }
+body.narrow .tr + .tr::before { left: 72px; }
+body.narrow .tr .ar { display: none; }
 body.narrow .chip { height: 30px; font-size: 12px; padding: 0 6px; }
-body.narrow .tool { height: 34px; }
-body.narrow .guide { height: auto; min-height: 44px; padding: 6px 12px; }
+body.narrow .tool { height: 34px; padding: 0 10px; }
+body.narrow .tool .tl { display: none; }
+body.narrow .guide .tag { display: none; }
 body.narrow .guide .gt { font-size: 15px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 body.narrow .shanko-btns { flex-direction: column; height: auto; gap: 8px; }
 body.narrow .shanko-btns .intro { flex: 0 0 52px; }
 body.narrow .shanko-btns .grp { height: 84px; gap: 8px; }
-body.narrow .fbtn { font-size: 16px; border-radius: 18px; }
+body.narrow .fbtn { font-size: 16px; border-radius: 14px; }
 body.narrow .mic svg.i { width: 22px; height: 22px; }
 body.narrow .mic .ml { font-size: 12px; }
 body.narrow .shibori-btns { height: 120px; gap: 8px; }
-body.narrow .picks { gap: 8px; }
-body.narrow .pick-h { font-size: 12px; padding-left: 8px; }
-body.narrow .prow { min-height: 44px; padding: 0 10px; gap: 8px; }
-body.narrow .prow + .prow::before { left: 44px; }
+body.narrow .picks { flex: 1 0 190px; gap: 10px; }
+body.narrow .pick-h { font-size: 14px; }
+body.narrow .pick-h b { font-size: 12px; }
+body.narrow .prow { min-height: 44px; gap: 8px; }
+body.narrow .prow + .prow::before { left: 38px; }
 body.narrow .prow .n { font-size: 13px; }
 body.narrow .prow .jk { width: 26px !important; height: 26px !important; }
+body.narrow .settings { gap: 14px; }
 body.narrow .cat { padding: 8px; }
-body.narrow .cat-h .nm { font-size: 16px; }
 body.narrow .add { padding: 0 12px; }
 body.narrow .ibtn { width: 32px; }
+
+.dock { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 20px; background: rgba(48,48,52,.94); border: 1px solid var(--edge); border-top-color: var(--edgeTop); }
+.dock .np { display: flex; align-items: center; gap: 10px; }
+.dock .np .tx { flex: 1; min-width: 0; }
+.icon-t { width: 40px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--fill0); color: var(--sub); flex: none; }
+.icon-t.on { background: var(--fill); color: var(--ac); }
+.dock .prog { display: flex; align-items: center; gap: 8px; }
+.dock .prog input { flex: 1; height: 18px; }
+.dock .times { margin: 0; gap: 4px; }
+.dock .times span:first-child::after { content: " /"; }
+.dock-row { display: flex; gap: 8px; height: 46px; }
+.dock-row .transport { flex: none; width: 110px; }
+.dock-row .tbtn { font-size: 13px; }
+.dock-row .fader.h { flex: 1; }
+.dock .ses { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.dock .se { height: 42px; font-size: 12px; }
 
 /* モニターの操作パネル（せまいとき） */
 body.narrow .ovp { padding: 8px; gap: 8px; border-radius: 18px; }
@@ -373,101 +346,78 @@ body.narrow .ov-line .fader.h { flex: 1 1 100%; height: 44px; min-width: 0; }
 body.narrow .ov-line .se { flex: 1 1 0; height: 42px; font-size: 12px; padding: 0 4px; }
 body.narrow .ov-flow { flex-wrap: wrap; height: auto; }
 body.narrow .ov-flow .fbtn { flex: 1 1 calc(50% - 4px); height: 54px; font-size: 14px; }
-body.narrow .panel { overflow-y: auto; }
-body.narrow .panel > * { flex-shrink: 0; }
-body.narrow .panel > .songs, body.narrow .panel > .empty { flex-shrink: 1; }
-body.narrow .picks { flex: 1 0 190px; }
-.dock .prog { display: flex; align-items: center; gap: 8px; }
-.dock .prog input { flex: 1; }
-.dock .times { margin: 0; gap: 4px; font-size: 11px; }
-.dock .times span:first-child::after { content: " /"; }
 body.narrow #monOverlay { overflow-y: auto; gap: 8px; }
 body.narrow #monOverlay .ovp { flex: none; }
 
-/* ===== iPhone横向き（横長で高さが低い：高さ500以下） =====
-   並びは iPad と同じ（上にカテゴリ、中央、右に再生）のまま、全体を詰める。
-   右パネルは「左：曲名〜効果音／右：縦長の音量バー」の2列にして音量バーを縦に長く保つ */
+/* ===== iPhone横向き（横長で高さが低い：高さ500以下）：並びはiPadと同じまま全体を詰める ===== */
 @media (max-height: 500px) {
-  body:not(.narrow) #app {
-    gap: 6px;
-    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  }
-  body:not(.narrow) .hdr { height: 44px; gap: 6px; }
-  body:not(.narrow) .steps { height: 44px; padding: 3px; gap: 2px; }
-  body:not(.narrow) .step { font-size: 15px; letter-spacing: .5px; }
-  body:not(.narrow) .step.on { letter-spacing: .5px; }
-  body:not(.narrow) .hbtn { height: 44px; width: 44px; padding: 0; justify-content: center; }
-  body:not(.narrow) .hbtn .tl { display: none; }
-  body:not(.narrow) .hbtn svg.i { width: 20px; height: 20px; }
-  body:not(.narrow) .body { gap: 6px; }
-  body:not(.narrow) .left { gap: 6px; }
+  body:not(.narrow) .sb { width: 150px; margin: 6px; padding: 10px 6px 8px; border-radius: 18px; }
+  body:not(.narrow) .sb-sec { padding: 6px 8px 2px; font-size: 10px; }
+  body:not(.narrow) .sb-row { min-height: 36px; padding: 0 8px; gap: 8px; font-size: 13px; border-radius: 8px; }
+  body:not(.narrow) .sb-row svg.i { width: 16px; height: 16px; }
+  body:not(.narrow) .main > .left { padding: 8px 10px 96px 4px; gap: 6px; }
+  body:not(.narrow) .ttl { font-size: 20px; }
+  body:not(.narrow) .pl { gap: 8px; }
+  body:not(.narrow) .pl-head { gap: 12px; }
+  body:not(.narrow) .pl-art { width: 64px; height: 64px; border-radius: 8px; }
+  body:not(.narrow) .pl-art svg.i { width: 28px; height: 28px; }
+  body:not(.narrow) .pl-hx { flex-direction: row; align-items: center; gap: 10px; }
+  body:not(.narrow) .pl-h1 { font-size: 18px; }
+  body:not(.narrow) .pl-h2, body:not(.narrow) .pl-h3 { display: none; }
+  body:not(.narrow) .pl-hx .modes { flex: 1; gap: 6px; }
+  body:not(.narrow) .mode { height: 32px; font-size: 12px; gap: 4px; }
+  body:not(.narrow) .tr { min-height: 38px; gap: 8px; font-size: 11px; }
+  body:not(.narrow) .tr + .tr::before { left: 62px; }
+  body:not(.narrow) .tr .jk { width: 26px !important; height: 26px !important; }
 
-  body:not(.narrow) .panel { padding: 8px; gap: 6px; border-radius: 20px; }
+  body:not(.narrow) .panel { gap: 6px; }
   body:not(.narrow) .flowtop { gap: 4px; }
-  body:not(.narrow) .chips { padding: 2px; border-radius: 12px; }
-  body:not(.narrow) .chip { height: 28px; font-size: 11px; padding: 0 5px; border-radius: 10px; }
-  body:not(.narrow) .tool { height: 32px; width: 36px; padding: 0; justify-content: center; }
+  body:not(.narrow) .chip { height: 26px; font-size: 11px; padding: 0 5px; }
+  body:not(.narrow) .tool { height: 30px; width: 36px; padding: 0; justify-content: center; }
   body:not(.narrow) .tool .tl { display: none; }
-  body:not(.narrow) .guide { height: 30px; padding: 0 10px; border-radius: 10px; }
+  body:not(.narrow) .guide { min-height: 24px; }
   body:not(.narrow) .guide .tag { display: none; }
   body:not(.narrow) .guide .gt { font-size: 14px; }
-  body:not(.narrow) .shanko-btns { height: 84px; gap: 6px; }
+  body:not(.narrow) .shanko-btns { height: 64px; gap: 6px; }
   body:not(.narrow) .shanko-btns .intro { flex-basis: 22%; }
   body:not(.narrow) .shanko-btns .grp { gap: 6px; }
-  body:not(.narrow) .shibori-btns { height: 120px; gap: 8px; }
-  body:not(.narrow) .fbtn { font-size: 15px; border-radius: 16px; letter-spacing: 0; }
+  body:not(.narrow) .shibori-btns { height: 110px; gap: 8px; }
+  body:not(.narrow) .fbtn { font-size: 14px; border-radius: 12px; }
   body:not(.narrow) .mic { gap: 2px; }
-  body:not(.narrow) .mic svg.i { width: 22px; height: 22px; }
-  body:not(.narrow) .mic .ml { font-size: 12px; }
-  body:not(.narrow) .picks { gap: 6px; }
+  body:not(.narrow) .mic svg.i { width: 20px; height: 20px; }
+  body:not(.narrow) .mic .ml { font-size: 11px; }
+  body:not(.narrow) .picks { gap: 10px; }
   body:not(.narrow) .pick { gap: 2px; }
-  body:not(.narrow) .pick-h { font-size: 11px; padding-left: 8px; }
-  body:not(.narrow) .pick-l { border-radius: 14px; padding: 2px 0; }
-  body:not(.narrow) .prow { min-height: 36px; padding: 0 10px; gap: 8px; }
-  body:not(.narrow) .prow + .prow::before { left: 42px; right: 10px; }
-  body:not(.narrow) .prow .n { font-size: 13px; }
+  body:not(.narrow) .pick-h { font-size: 13px; }
+  body:not(.narrow) .pick-h b { font-size: 11px; }
+  body:not(.narrow) .prow { min-height: 34px; gap: 8px; }
+  body:not(.narrow) .prow + .prow::before { left: 34px; }
+  body:not(.narrow) .prow .n { font-size: 12px; }
   body:not(.narrow) .prow .ck { font-size: 16px; }
   body:not(.narrow) .prow .jk { width: 24px !important; height: 24px !important; }
 
-  body:not(.narrow) .songs { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 12px; }
-  body:not(.narrow) .song { height: 46px; gap: 8px; padding: 0 6px; border-radius: 10px; }
-  body:not(.narrow) .song::before { width: 16px; font-size: 11px; }
-  body:not(.narrow) .song::after { left: 70px; right: 6px; }
-  body:not(.narrow) .song .jk { width: 34px !important; height: 34px !important; }
-  body:not(.narrow) .song .t { font-size: 14px; }
-  body:not(.narrow) .song .now { font-size: 16px; }
-
-  body:not(.narrow) .side { width: clamp(240px, 32vw, 290px); }
-  body:not(.narrow) .sidep {
-    display: grid; grid-template-columns: minmax(0, 1fr) 62px; grid-template-rows: auto auto auto auto 1fr;
-    gap: 6px 8px; padding: 8px; border-radius: 20px; align-content: start;
-  }
-  body:not(.narrow) .sidep > .np { grid-column: 1; }
-  body:not(.narrow) .sidep > .prog { grid-column: 1; }
-  body:not(.narrow) .sidep > .transport { grid-column: 1; height: 32px; gap: 4px; }
-  body:not(.narrow) .sidep > .modes { grid-column: 1; gap: 4px; }
-  body:not(.narrow) .sidep > .ses { grid-column: 1; align-self: end; gap: 4px; }
-  body:not(.narrow) .sidep > .fader.v { grid-column: 2; grid-row: 1 / -1; width: 62px; min-height: 0; height: auto; align-self: stretch; border-radius: 22px; }
-  body:not(.narrow) .np { gap: 8px; }
-  body:not(.narrow) .np .jk { width: 30px !important; height: 30px !important; border-radius: 7px; }
-  body:not(.narrow) .npt { font-size: 13px; -webkit-line-clamp: 1; }
-  body:not(.narrow) .npa { font-size: 11px; }
-  body:not(.narrow) .prog input { height: 18px; }
-  body:not(.narrow) .times { font-size: 10px; margin-top: -2px; }
-  body:not(.narrow) .tbtn { font-size: 12px; gap: 4px; }
-  body:not(.narrow) .tbtn svg.i { width: 14px; height: 14px; }
-  body:not(.narrow) .mode { height: 28px; font-size: 11px; gap: 3px; }
-  body:not(.narrow) .se { height: 32px; font-size: 11px; }
-  body:not(.narrow) .fader.v .lab { bottom: 10px; font-size: 13px; gap: 2px; }
-  body:not(.narrow) .fader.v .lab svg { width: 16px; height: 16px; }
-
-  /* 設定 */
+  body:not(.narrow) .mini { left: 4px; right: 8px; bottom: max(6px, env(safe-area-inset-bottom)); gap: 6px; padding: 6px 8px; border-radius: 16px; }
+  body:not(.narrow) .m1 { height: 34px; gap: 8px; }
+  body:not(.narrow) .m2 { height: 36px; gap: 8px; }
+  body:not(.narrow) .m1 > .jk { width: 32px !important; height: 32px !important; border-radius: 6px; }
+  body:not(.narrow) .mt { width: 120px; }
+  body:not(.narrow) .npt { font-size: 12px; }
+  body:not(.narrow) .npa { display: none; }
+  body:not(.narrow) .prog input { height: 16px; }
+  body:not(.narrow) .times { font-size: 10px; }
+  body:not(.narrow) .mini .transport, body:not(.narrow) .mini .tbtn { width: 80px; height: 32px; }
+  body:not(.narrow) .mini .tbtn { font-size: 12px; }
+  body:not(.narrow) .mini .fader.h { min-width: 140px; height: 34px; }
+  body:not(.narrow) .fader .lab { font-size: 12px; left: 10px; right: 10px; }
+  body:not(.narrow) .fader .lab svg { width: 14px; height: 14px; }
+  body:not(.narrow) .mini .ses { gap: 4px; }
+  body:not(.narrow) .mini .se { width: 74px; height: 34px; font-size: 11px; border-radius: 9px; }
   body:not(.narrow) .sec h2 { font-size: 18px; }
 
   /* モニターの操作パネル */
   #monOverlay { padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); overflow-y: auto; gap: 6px; }
   #monOverlay .ovp { flex: none; }
-  .ovp { padding: 8px 10px; gap: 6px; border-radius: 20px; }
+  .ovp { padding: 8px 10px; gap: 6px; border-radius: 18px; }
   .ov-top { gap: 6px; }
   .obtn { height: 34px; padding: 0 12px; font-size: 13px; }
   .ov-lab { width: 70px; font-size: 11px; }
@@ -480,12 +430,11 @@ body.narrow #monOverlay .ovp { flex: none; }
   .ov-line .fader.h { min-width: 110px; }
   .ov-line .se { padding: 0 10px; font-size: 11px; }
   .ov-flow { height: 50px; gap: 6px; }
-  .ov-flow .fbtn { font-size: 13px; border-radius: 14px; }
+  .ov-flow .fbtn { font-size: 13px; border-radius: 12px; }
   .ov-flow .mic svg.i { width: 18px; height: 18px; }
   .ov-flow .mic .ml { font-size: 12px; }
 
-  /* スタート */
   #start { gap: 20px; }
   .start-logo { font-size: 32px; }
-  #startBtn { height: 64px; padding: 0 56px; font-size: 24px; }
+  #startBtn { height: 60px; padding: 0 56px; font-size: 22px; }
 }

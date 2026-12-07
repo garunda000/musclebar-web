@@ -42,7 +42,6 @@ const I = {
   back: svg('<path d="M15 5l-7 7 7 7"/>'),
   play: svg('<path d="M7 4.5v15l12-7.5z"/>', 1),
   stop: svg('<rect x="6" y="6" width="12" height="12" rx="1.5"/>', 1),
-  restart: svg('<path d="M6 5v14"/><path d="M19 5L9 12l10 7z" fill="currentColor"/>'),
   repeat: svg('<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>'),
   shuffle: svg('<path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>'),
   speaker: svg('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>'),
@@ -201,7 +200,6 @@ audio.addEventListener('timeupdate', updateProgress);
 audio.addEventListener('loadedmetadata', updateProgress);
 
 const T = {
-  restart() { if (!S.cur) return; initAudio(); audio.currentTime = 0; audio.play().catch(() => { }); },
   resume() { if (!S.cur) return; initAudio(); audio.play().catch(() => { }); },
   pause() { audio.pause(); },
   toggle() { if (S.playing) T.pause(); else T.resume(); },
@@ -554,17 +552,22 @@ function emptyList(catId) {
 function renderSongs(cat, color) {
   const list = S.lib[cat];
   if (!list.length) return emptyList(cat);
-  return `<div class="songs" data-scroll="songs-${cat}">${list.map(r => {
+  const c = MUSIC_CATS.find(x => x.id === cat);
+  const rows = list.map((r, i) => {
     const on = S.cur && S.cur.id === r.id;
-    return `<button class="song ${on ? 'on' : ''}" style="--c:${color}" data-act="playCat" data-cat="${cat}" data-id="${r.id}">
-      ${jacket(r, 52)}<span class="t">${esc(r.title)}</span>${on ? `<span class="now">${I.speaker}</span>` : ''}</button>`;
-  }).join('')}</div>`;
+    return `<button class="tr ${on ? 'on' : ''}" data-act="playCat" data-cat="${cat}" data-id="${r.id}">
+      <span class="no">${on ? I.speaker : i + 1}</span>${jacket(r, 34)}<span class="t">${esc(r.title)}</span><span class="ar">${esc(r.artist || 'MUSCLE BAR')}</span></button>`;
+  }).join('');
+  return `<div class="pl" data-scroll="songs-${cat}">
+    <div class="pl-head"><div class="pl-art">${I.music}</div>
+      <div class="pl-hx"><div class="pl-h1">${c.name}</div><div class="pl-h2">MUSCLE BAR</div><div class="pl-h3">${list.length}曲</div>${modesHTML()}</div></div>
+    <div class="pl-list">${rows}</div></div>`;
 }
 
 function flowTop(labels, cur, color) {
   const chips = labels.map((l, i) => {
     const cls = i < cur ? 'done' : i === cur ? 'now' : '';
-    return `<div class="chip ${cls}">${i < cur ? I.tick : ''}${l}</div>${i < labels.length - 1 ? '<span class="chev">›</span>' : ''}`;
+    return `<div class="chip ${cls}">${l}</div>${i < labels.length - 1 ? '<span class="chev">›</span>' : ''}`;
   }).join('');
   return `<div class="flowtop" style="--c:${color}">
     <div class="chips" data-scroll="chips">${chips}</div>
@@ -637,31 +640,48 @@ function renderMain() {
     case 'shibori': inner = renderShibori(); break;
     default: inner = renderShanko();
   }
-  return `<div class="panel" style="--c:${color}">${inner}</div>`;
+  const ttl = !isNarrow() && (S.step === 'shanko' || S.step === 'shibori') ? `<h1 class="ttl">${STEPS.find(s => s.id === S.step).name}</h1>` : '';
+  return `${ttl}<div class="panel p-${S.step}" style="--c:${color}">${inner}</div>`;
 }
 
 const fader = kind => `<div class="fader ${kind}" data-fader="${kind}"><div class="fill"></div><div class="knob"></div>
   <div class="lab"><span class="vic"></span><span class="vpct"></span></div></div>`;
 const transport = () => `
-  <button class="tbtn" data-act="restart">${I.restart}最初から</button>
   ${S.playing
     ? `<button class="tbtn pp stop" data-act="togglePlay">${I.stop}停止</button>`
     : `<button class="tbtn pp play" data-act="togglePlay" ${S.cur ? '' : 'disabled'}>${I.play}再生</button>`}`;
 const seButtons = () => SES.map(s => `<button class="se" style="--c:${s.color}" data-act="se" data-id="${s.id}">${s.name}</button>`).join('');
 
-function renderSide() {
-  const c = S.cur;
-  return `<div class="sidep">
-    <div class="np">${jacket(c, 48)}<div class="tx"><div class="npt">${c ? esc(c.title) : '停止中'}</div>${c && c.artist ? `<div class="npa">${esc(c.artist)}</div>` : ''}</div></div>
-    <div class="prog"><input type="range" id="seek" min="0" max="1" step="0.1" value="0" ${c ? '' : 'disabled'}>
-      <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div></div>
-    <div class="transport">${transport()}</div>
-    <div class="modes">
+const modesHTML = () => `<div class="modes">
       <button class="mode ${S.loop ? 'on' : ''}" data-act="toggleLoop">${I.repeat}ループ</button>
       <button class="mode ${S.shuffle ? 'on' : ''}" data-act="toggleShuffle">${I.shuffle}シャッフル</button>
-    </div>
-    ${fader('v')}
-    <div class="ses">${seButtons()}</div>
+    </div>`;
+
+// 左のサイドバー（純正ミュージック風）：カテゴリ4つ・モニター・設定
+const STEP_ICON = { eigyo: 'music', att: 'spark', shibori: 'drum', shanko: 'all' };
+function renderSidebar() {
+  const set = S.screen === 'settings';
+  const row = (on, ic, name, act, id) => `<button class="sb-row ${on ? 'on' : ''}" data-act="${act}"${id ? ` data-id="${id}"` : ''}>${ic}<span>${name}</span></button>`;
+  return `<aside class="sb">
+    <div class="sb-sec">カテゴリ</div>
+    ${STEPS.map(s => row(!set && S.step === s.id, I[STEP_ICON[s.id]], s.name, 'step', s.id)).join('')}
+    <div class="sb-sec">映像</div>
+    ${row(false, I.tv, 'モニター', 'openMonitor')}
+    <div class="sp"></div>
+    ${row(set, I.gear, '設定', 'toggleSettings')}
+  </aside>`;
+}
+
+// 下に浮かぶミニプレーヤー：曲名・再生バー・再生/停止・音量・効果音
+function renderMini() {
+  const c = S.cur;
+  return `<div class="mini">
+    <div class="m1">${jacket(c, 46)}
+      <div class="mt"><div class="npt">${c ? esc(c.title) : '停止中'}</div><div class="npa">${c && c.artist ? esc(c.artist) : 'MUSCLE BAR'}</div></div>
+      <div class="prog"><input type="range" id="seek" min="0" max="1" step="0.1" value="0" ${c ? '' : 'disabled'}>
+        <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div></div>
+      <div class="transport">${transport()}</div></div>
+    <div class="m2">${fader('h')}<div class="ses">${seButtons()}</div></div>
   </div>`;
 }
 
@@ -715,8 +735,10 @@ function render() {
   const active = document.activeElement && document.activeElement.id === 'castsText';
   if (!active) {
     app.style.setProperty('--ac', S.screen === 'settings' ? '#8E8E93' : stepColor());
-    app.innerHTML = renderHeader() + `<div class="body"><div class="left">${S.screen === 'settings' ? renderSettings() : (isNarrow() ? renderSteps() : '') + renderMain()}</div>
-      ${isNarrow() ? '' : `<aside class="side">${renderSide()}</aside>`}</div>${isNarrow() ? renderDock() : ''}`;
+    const content = S.screen === 'settings' ? (isNarrow() ? '' : '<h1 class="ttl">設定</h1>') + renderSettings() : (isNarrow() ? renderSteps() : '') + renderMain();
+    app.innerHTML = isNarrow()
+      ? renderHeader() + `<div class="body"><div class="left">${content}</div></div>${renderDock()}`
+      : renderSidebar() + `<main class="main"><div class="left">${content}</div>${renderMini()}</main>`;
   }
   if (S.monOpen && S.overlay) renderOverlay();
   document.querySelectorAll('[data-scroll]').forEach(el => { const s = scroll[el.dataset.scroll]; if (s) { el.scrollTop = s[0]; el.scrollLeft = s[1]; } });
@@ -881,7 +903,7 @@ const ACT = {
   playCat(d) { playList(S.lib[d.cat].map(r => r.id), d.id); },
   toggleLoop() { S.loop = !S.loop; save('loop', S.loop); setModes(); render(); },
   toggleShuffle() { S.shuffle = !S.shuffle; save('shuffle', S.shuffle); setModes(); render(); },
-  restart: T.restart, togglePlay: T.toggle,
+  togglePlay: T.toggle,
   se(d) { playSE(d.id); },
   resetFlow, toggleFree() { S.free = !S.free; render(); },
   shiboriStart, shiboriSwitch, startIntro, toggleMic, preOpen, champagne,
