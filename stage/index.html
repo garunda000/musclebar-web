@@ -50,7 +50,7 @@ header{width:100%;gap:8px}
 .tools button,.glass{background:rgba(16,19,25,.91);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 #ffffff08,0 10px 28px #0004}
 .tools button{background:rgba(12,16,19,.79);border-radius:24px}
 .glass{border-radius:26px}
-#dock{width:min(100%,1050px);padding:14px 18px 18px;box-shadow:inset 0 1px 0 #ffffff0c,0 24px 50px rgba(0,0,0,.45);background:linear-gradient(125deg,rgba(31,35,40,.97),rgba(12,15,19,.96))}
+#dock{position:relative;width:min(100%,1050px);padding:14px 18px 18px;box-shadow:inset 0 1px 0 #ffffff0c,0 24px 50px rgba(0,0,0,.45);background:linear-gradient(125deg,rgba(31,35,40,.97),rgba(12,15,19,.96))}
 .toprow{gap:16px}
 nav{gap:5px;min-width:0;flex:1}
 nav button{flex:1;padding:0 8px;color:#e0e2e5;background:none;min-height:48px;font-size:17px}
@@ -72,15 +72,25 @@ nav button[aria-pressed=true]{box-shadow:inset 0 1px 0 #fff5}
 #flow .next{box-shadow:inset 0 0 0 2px var(--ac);color:var(--ac);animation:beat 1.6s infinite}
 #flow .mic{color:white;background:#cb273e;box-shadow:none}
 @keyframes beat{50%{background:color-mix(in srgb,var(--ac) 20%,transparent)}}
-#player{position:absolute;bottom:calc(var(--bottom) + var(--dock-h,160px) + 9px);width:min(500px,95%);padding:10px 14px;left:max(calc(50% - 525px),var(--pad),env(safe-area-inset-left));background:#101318;transform-origin:bottom left;z-index:3}
-#controls #player[data-open=no]{transform:translateX(-150%);opacity:0;pointer-events:none}
-#embed iframe{display:block;width:100%;height:min(385px,max(162px,calc(100dvh - var(--dock-h,160px) - var(--bottom) - 168px)));border:0;background:#141519;border-radius:12px}
+#player{position:absolute;bottom:calc(var(--bottom) + var(--dock-h,160px) + 9px);width:min(708px,95%);padding:6px 12px 12px;left:max(calc(50% - 525px),var(--pad),env(safe-area-inset-left));background:#101318;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}
+#controls #player[data-open=no]{transform:translateX(-160%);opacity:0;pointer-events:none}
+#embed{grid-column:1/-1;grid-row:2;height:var(--embed-height,460px);overflow:hidden;border-radius:12px}
+#embed iframe{display:block;width:var(--embed-width,100%);height:460px;border:0;background:#141519;transform:scale(var(--embed-scale,1));transform-origin:top left}
 .player-head,.player-foot{gap:8px}
-.player-head{margin-bottom:5px}
-.player-foot{margin-top:8px}
+.player-head{flex-direction:row-reverse;justify-content:flex-end}
+.player-foot{grid-column:2;grid-row:1}
 .player-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.player-foot button,.player-foot a,.player-head button{font-size:14px;padding:0 10px;min-height:38px;background:transparent}
+.player-foot button,.player-foot a,.player-head button{font-size:14px;padding:0 10px;min-height:40px;background:transparent}
 .player-foot a{color:var(--ac)}
+.has-player:not(.clean) .wordmark,.has-player .brand{visibility:hidden}
+.has-player.player-only #dock,.has-player.player-only header,.has-player.tight-head header{visibility:hidden}
+.player-only #player{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(708px,calc(100% - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right))))}
+@media(max-width:570px){
+  #player{left:2.5%;padding:4px 9px 8px;gap:2px}
+  .player-head{grid-column:1/-1}
+  .player-foot{grid-row:3;grid-column:1/-1}
+  .player-head button{min-width:36px}
+}
 #sheet{z-index:6;background:#010409b8;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #dialog{display:flex;flex-direction:column;max-height:100%;width:min(670px,100%);min-height:0;background:#14171c;overflow:hidden}
 .sheet-head{padding:14px 22px;border-bottom:1px solid var(--line);gap:8px}
@@ -106,13 +116,14 @@ input,select{accent-color:var(--ac)}
 #body .choice b{overflow:hidden;text-overflow:ellipsis}
 #body .caution{color:#ff9ba4}
 #body .sticky{position:sticky;bottom:-24px;padding:10px 0 16px;background:#14171c}
-#notice{position:fixed;z-index:10;bottom:clamp(18px,5vh,48px);left:50%;transform:translateX(-50%);border:1px solid var(--line);border-radius:14px;font-size:15px;font-weight:700;line-height:1.45;color:white;background:#1b2229;box-shadow:0 4px 24px #0007;padding:14px 22px;pointer-events:none;max-width:90%;width:max-content}
+#notice{position:fixed;z-index:10;top:max(12vh,70px);left:50%;transform:translateX(-50%);border:1px solid var(--line);border-radius:14px;font-size:15px;font-weight:700;line-height:1.45;color:white;background:#1b2229;box-shadow:0 4px 24px #0007;padding:14px 22px;pointer-events:none;max-width:90%;width:max-content}
 @media(max-width:950px){
   :root{--pad:16px}
   #dock{padding:12px}nav button{font-size:15px;gap:5px;padding:0 6px}
   #music{width:31%;font-size:15px}#effects{gap:6px}
   .extra{gap:3px;padding-left:8px}.toprow{gap:8px}
   #effects button{font-size:14px}#music>i{display:none}
+  #music{gap:8px;padding-right:0}.disc{width:42px;height:42px}
 }
 @media(max-width:740px){
   :root{--pad:12px}
@@ -130,16 +141,17 @@ input,select{accent-color:var(--ac)}
   .brand{font-size:0;gap:0}.brand svg{width:36px}
   .bottomrow{flex-direction:column;align-items:stretch;padding-top:9px;margin-top:9px;gap:10px}
   #music{width:100%;gap:12px;font-size:16px}#music>i{display:flex}
-  .toprow{display:block}.extra{position:absolute;right:10px;top:68px}
+  .toprow{display:block}.extra{position:absolute;right:12px;bottom:70px}
   #effects{gap:5px;grid-template-columns:1.28fr 1fr 1fr 1fr}
   nav button{font-size:14px;padding:0 5px;flex:auto}
   #flow{margin-top:5px;display:grid;grid-template-columns:repeat(3,1fr)}
   #flow button{min-height:40px;font-size:13px;padding:0 3px}
-  body.flowing .extra{top:auto;bottom:76px}
-  #music b{padding-right:106px}
+  #music{width:calc(100% - 104px)}
+  #music b{padding:0}
+  #flow:has(>button:nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}
   #music>i{display:none}
   #effects button{font-size:13px;min-height:48px;padding:0}
-  #player{left:2.5%;padding:8px 10px}
+
   #body,.sheet-head{padding:14px}#body .sticky{bottom:-14px}
   .sheet-head h1{font-size:19px}
   #body .line{font-size:14px;gap:5px}
@@ -156,23 +168,26 @@ input,select{accent-color:var(--ac)}
   nav button{min-height:39px;font-size:14px;padding:0 6px}
   .bottomrow{margin-top:7px;padding-top:8px;gap:10px}
   #effects button{min-height:42px;font-size:13px}
-  #music{width:29%;gap:8px;font-size:14px;min-height:42px}
+  #music{width:31%;gap:8px;font-size:14px;min-height:42px}
   .disc{width:39px;height:39px;border-radius:10px}
   #flow{margin-top:6px;gap:4px}
   #flow button{font-size:14px;min-height:39px;padding:0 8px}
   body:not(.clean) .wordmark{top:39%}
   .metal{font-size:18vh}.submark{font-size:6.4vh}
   body.flowing:not(.clean) .wordmark{top:34%}
-  #player{bottom:auto;top:max(5px,env(safe-area-inset-top));max-height:96%;overflow:auto;left:50%;transform:translateX(-50%);width:min(470px,70%);padding:6px 12px}
-  #controls #player[data-open=no]{transform:translate(-50%,-130%)}
-  #embed iframe{height:calc(100dvh - 118px)}
-  .player-head,.player-foot{margin:1px 0}
-  body.has-player #dock,body.has-player header{visibility:hidden}
   .sheet-head{padding:7px 15px}#body{padding:12px 16px}#body .sticky{bottom:-12px}
 }
 @media(max-width:575px) and (orientation:landscape){
   .brand{font-size:13px}#effects{grid-template-columns:1.38fr .84fr .92fr 1.11fr}
   .disc{display:none}#music{width:23%}#effects button{font-size:12px;padding:0}nav button{font-size:13px;padding:0 4px}
+}
+@media(max-width:365px) and (orientation:portrait){
+  .disc{display:none}nav button{font-size:12px;padding:0 3px}
+  #effects button{font-size:12px}
+}
+@media(min-width:611px) and (max-width:800px) {
+  #music{width:31%;font-size:14px}
+  .disc{width:36px;height:36px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -429,7 +444,23 @@ function dismiss(){
  dialog='';$('sheet').hidden=true;$('body').replaceChildren();
  $('surface').disabled=false;setInert($('controls'),clean);measure();schedule();
 }
-function measure(){document.documentElement.style.setProperty('--dock-h',$('dock').offsetHeight+'px')}
+function measure(){
+ const dock=$('dock').offsetHeight,style=document.documentElement.style;
+ style.setProperty('--dock-h',dock+'px');
+ if(!open)return;
+ const h=$('controls').clientHeight||innerHeight;
+ const small=innerWidth<=570;
+ const available=h-dock-9-Math.max(36,innerWidth*.03);
+ // Give Apple enough height for its artwork, play controls and track list.
+ // If too short, temporarily show only the player. Never reload it on rotation.
+ const only=available<(small?570:534);
+ document.body.classList.toggle('player-only',only);
+ document.body.classList.toggle('tight-head',available<630&&innerWidth<1120);
+ const fit=Math.min(1,Math.max(.35,(h-(small?118:88))/460));
+ style.setProperty('--embed-height',(460*fit)+'px');
+ style.setProperty('--embed-scale',String(fit));
+ style.setProperty('--embed-width',(100/fit)+'%');
+}
 function setPin(on){
  pinned=on;$('pin').setAttribute('aria-pressed',String(on));schedule();
 }
@@ -441,14 +472,14 @@ function panel(){
  const flow=$('flow');
  flow.hidden=!['toast','squeeze'].includes(current);
  let controls='';
- if(current==='squeeze')controls=['1曲目','2曲目'].map((s,i)=>choose('juice',i,s+'スタート',step===i?'next':'')).join('');
+ if(current==='squeeze')controls=['1曲目','2曲目'].map((s,i)=>choose('juice',i,s+'を開く',step===i?'next':'')).join('');
  if(current==='toast'){
    controls=['準備','導入曲','お客様マイク','担当マイク','開栓前','開栓後'].map((s,i)=>choose('toast',i,mic===i?'マイク終了':s,mic===i?'mic':step===i?'next':'')).join('');
  }
  flow.innerHTML=controls;
  const slot=current==='toast'?(step===6?'dance':'intro'):current;
  const assigned=!!settings.links[slot];
- setText('musicText',frameUrl&&frameCat===current?(open?'プレーヤーをしまう':'プレーヤーを表示'):assigned?slots[slot]+'の曲':'Apple Music を設定');
+ setText('musicText',open?'選曲を閉じる':frameUrl&&frameCat===current?'プレーヤーを表示':assigned?slots[slot]+'の曲':'Apple Music 設定');
  $('music').setAttribute('aria-label',$('musicText').textContent);
  measure();schedule();
 }
@@ -482,6 +513,7 @@ function musicButton(){
  const active=frameUrl&&frameUrl===settings.links[slot];
  if(open){viewPlayer(false);return}
  if(!frameUrl||active)return loadSlot(slot);
+ if(frameCat===current)return viewPlayer(true);
  if(!settings.links[slot]&&current!=='toast'&&current!=='squeeze')return editLinks(slot);
  viewPlayer(true);
 }
@@ -520,6 +552,7 @@ function saveLinks(){
    if(!result){field.focus();notify(slots[k]+'にApple Musicの'+(k in listNames?'プレイリスト':'曲')+'の共有リンクを貼ってください');return}
    next[k]=result.link;
  }
+ if(frameUrl&&Object.keys(slots).some(k=>settings.links[k]===frameUrl&&next[k]!==frameUrl)&&!Object.values(next).includes(frameUrl))stopMusic();
  settings.links=next;const ok=save();dismiss();panel();
  if(ok)notify('このブラウザに保存しました');
 }
@@ -541,7 +574,7 @@ function prepare(){
  const drop=(k,label,sel)=>'<div class="line"><label for="'+k+'">'+label+'</label><select id="'+k+'"><option value="-1">プレイリストから選ぶ</option>'+settings[k].map((r,i)=>'<option value="'+i+'" '+(sel===i?'selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></div>';
  modal('prep','シャンコの準備',drop('cast','キャスト',chosenCast)+drop('dance','ダンス曲',chosenDance)+
  '<div class="tray">'+button('cast','キャスト登録')+button('dance','ダンス曲登録')+'</div>'+
- '<p>各曲はAppleのプレーヤーで再生を押します。マイク中は一時停止、開栓前はプレーヤーを閉じて曲を停止します。ダンスの区間指定と自動復帰はありません。</p>'+
+ '<p>各曲はAppleのプレーヤーで再生を押します。マイク中に曲を止める場合は一時停止を押してください。「開栓前」を押すとプレーヤーを閉じて曲を停止します。ダンスの区間指定と自動復帰はありません。</p>'+
  button('ready','準備完了','primary'));
 }
 function shanko(i){
@@ -560,6 +593,7 @@ function shanko(i){
 function juice(i){
  step=i===0?1:0;
  const k=i===0?'first':'second';
+ if(!settings.links[k]&&settings.links.squeeze)notify('リストから'+(i+1)+'曲目を選んでください');
  loadSlot(settings.links[k]?k:'squeeze');panel();
 }
 function initSound(){
