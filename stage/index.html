@@ -191,6 +191,50 @@ input,select{accent-color:var(--ac)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+#hdmi[aria-pressed=true]{color:var(--ac);border-color:var(--ac)}
+.hdStatus{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 0 17px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.hdStatus b,.hdStatus small{display:block}
+.hdStatus b{font-size:18px}.hdStatus small{font-weight:600;font-size:13px;color:var(--muted);margin-bottom:5px}
+.hdStatus>span{flex:none;font-size:13px;border-radius:20px;background:#ffffff0d;color:var(--ac);font-weight:700;padding:7px 14px}
+.hdSteps{display:grid;gap:12px;margin:19px 0;font-size:15px;line-height:1.6}
+.hdSteps>div{display:flex;gap:12px}
+.hdSteps b{display:grid;place-items:center;color:var(--ac);height:26px;flex:0 0 26px;background:#ffffff0d;border-radius:50%;font-variant-numeric:tabular-nums}
+#body .hdCheck{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line);cursor:pointer;padding:9px 0}
+.hdCheck input{width:22px;height:22px;flex:none}
+#body #toneState{color:var(--ac)}#body #toneState:empty{display:none}
+#body .tray button.primary{width:auto}
+#djTools{display:flex;gap:9px;flex:1}#djTools button{flex:1;font-size:16px;min-height:54px}
+.djay #music,#quickDJ{width:34%;justify-content:center;min-height:52px;gap:10px;background:var(--ac);color:#06100c;font-size:17px;padding:0 10px;border-radius:14px}
+.djay #music .disc{display:none}.djay #music>i{display:flex;color:inherit}.djay #music b{flex:0 1 auto}
+@media(max-width:950px){
+ .djay #music,#quickDJ{font-size:15px;gap:5px;width:31%} .djay #music>i{display:none}
+}
+@media(max-width:760px){
+ .tools button i{display:none}.tools #full i{display:flex}
+ .tools button{font-size:13px;padding:0 10px}#hdmiText{font-size:13px}
+ .djay #music,#quickDJ{font-size:14px}
+ #djTools button{font-size:14px;min-height:46px}
+}
+@media(max-width:610px) and (orientation:portrait){
+ .djay #music,#quickDJ{width:calc(100% - 104px);min-height:46px}
+ #djTools{gap:6px}#djTools button{min-height:48px}
+}
+@media(max-width:520px){
+ .tools{gap:5px}.brand svg{width:27px}.tools button{font-size:13px;min-height:41px;padding:0 9px}#full{min-width:38px;padding:0}
+ .tools #hdmiText{font-size:12px}#body .tray button,#body .tray a{font-size:14px;padding:0 12px}
+ #body .tray{gap:6px}.hdSteps{font-size:14px}.hdStatus b{font-size:16px}
+}
+@media(max-width:364px){
+ .brand{display:none}header{justify-content:center}.tools button{padding:0 8px}
+ .djay #music,#quickDJ{font-size:13px;gap:3px}#quickDJ i{display:none}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .djay #music,#quickDJ,#djTools button{min-height:42px;font-size:13px}
+}
+@media(max-width:640px) and (orientation:landscape){
+ .brand{font-size:0}#quickDJ i{display:none}.djay #music,#quickDJ{width:28%;font-size:12px}
+}
+
 </style>
 </head>
 <body>
@@ -210,6 +254,7 @@ input,select{accent-color:var(--ac)}
   <header>
     <div class="brand"><svg width="35" height="30" viewBox="0 0 36 30" fill="none"><path d="M2 12v6m5-11v16m5-20v24m6-17v10m6-17v24m5-20v16m5-11v6" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>MUSCLE MUSIC</div>
     <div class="tools">
+      <button data-cmd="hdmi" id="hdmi" aria-label="HDMI" aria-pressed="false"><i data-icon="audioOut"></i><span id="hdmiText">HDMI</span></button>
       <button data-cmd="media"><i data-icon="film"></i>映像管理</button>
       <button data-cmd="settings"><i data-icon="gear"></i>設定</button>
       <button data-cmd="full" id="full" class="square" aria-label="全画面表示"><i data-icon="full"></i></button>
@@ -232,6 +277,8 @@ input,select{accent-color:var(--ac)}
     <div id="flow" hidden></div>
     <div class="bottomrow">
       <button id="music" data-cmd="music"><span class="disc"><i data-icon="song"></i></span><b id="musicText"></b><i data-icon="playlist"></i></button>
+      <button id="quickDJ" class="primary" data-cmd="dj-volume" hidden><i data-icon="audioOut"></i>djayを開く ↗</button>
+      <div id="djTools" hidden><button data-cmd="hdmi">HDMI設定</button><button data-cmd="hd-check">接続テスト</button></div>
       <div id="effects" role="group" aria-label="効果音">
         <button data-fx="airhorn">エアホーン</button><button data-fx="cheer">歓声</button><button data-fx="drumroll">ドラム</button><button data-fx="cymbal">シンバル</button>
       </div>
@@ -381,6 +428,7 @@ const Stage = (() => {
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 const icons={
+ audioOut:'M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 5a9 9 0 0 1 0 14',
  song:'M9 18V5l12-3v14M9 9l12-3M9 18a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0M21 16a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0',
  work:'M3 10v4m4-8v12m5-16v20m5-17v14m4-10v6',
  show:'m10 3 2.4 6.6L19 12l-6.6 2.4L10 21l-2.5-6.6L1 12l6.5-2.4L10 3Zm9-2v6m-3-3h6',
@@ -434,6 +482,7 @@ function player(show){
  schedule();
 }
 function modal(name,title,html){
+ if(dialog==='hd-check'&&name!=='hd-check')leaveCheck();
  dialog=name;$('sheet').hidden=false;
  setInert($('controls'),true);$('surface').disabled=true;
  setText('sheetTitle',title);$('body').innerHTML=html;$('body').scrollTop=0;
@@ -441,6 +490,7 @@ function modal(name,title,html){
 }
 function dismiss(){
  if(busy)return;
+ if(dialog==='hd-check')leaveCheck();
  dialog='';$('sheet').hidden=true;$('body').replaceChildren();
  $('surface').disabled=false;setInert($('controls'),clean);measure();schedule();
 }
@@ -472,7 +522,7 @@ function panel(){
  const flow=$('flow');
  flow.hidden=!['toast','squeeze'].includes(current);
  let controls='';
- if(current==='squeeze')controls=['1曲目','2曲目'].map((s,i)=>choose('juice',i,s+'を開く',step===i?'next':'')).join('');
+ if(current==='squeeze')controls=['1曲目','2曲目'].map((s,i)=>choose('juice',i,externalDJ()?s:s+'を開く',step===i?'next':'')).join('');
  if(current==='toast'){
    controls=['準備','導入曲','お客様マイク','担当マイク','開栓前','開栓後'].map((s,i)=>choose('toast',i,mic===i?'マイク終了':s,mic===i?'mic':step===i?'next':'')).join('');
  }
@@ -481,7 +531,7 @@ function panel(){
  const assigned=!!settings.links[slot];
  setText('musicText',open?'選曲を閉じる':frameUrl&&frameCat===current?'プレーヤーを表示':assigned?slots[slot]+'の曲':'Apple Music 設定');
  $('music').setAttribute('aria-label',$('musicText').textContent);
- measure();schedule();
+ showMode();measure();schedule();
 }
 function setCat(id){
  if(!(id in cats))return;
@@ -493,6 +543,7 @@ function stopMusic(){
  $('embed').replaceChildren();frameUrl='';viewPlayer(false);
 }
 function playLink(link,title){
+ if(externalDJ())return djVolume();
  const a=apple(link||'');
  if(!a){editLinks();return}
  if(frameUrl!==a.link){
@@ -519,15 +570,17 @@ function musicButton(){
 }
 function showSetup(){
  modal('settings','設定',
+   button('hdmi','<b>iPad・HDMI</b><span>'+(externalDJ()?'djay併用':'通常')+' ›</span>','choice')+
+   (externalDJ()?'':(
    button('links','<b>Apple Music</b><span>'+Object.keys(listNames).filter(k=>settings.links[k]).length+' / 5 設定済み</span>','choice')+
    button('cast','<b>キャストの導入曲</b><span>'+settings.cast.length+'人</span>','choice')+
-   button('dance','<b>ダンス曲</b><span>'+settings.dance.length+'曲</span>','choice')+
+   button('dance','<b>ダンス曲</b><span>'+settings.dance.length+'曲</span>','choice')))+
    '<div class="line"><label for="delay">パネルを隠すまで</label>'+select('delay',[3,6,10,15,30],settings.seconds,'秒')+'</div>'+
    '<div class="line"><label for="photos">写真の表示時間</label>'+select('photos',[5,10,15,30,60],settings.photo,'秒')+'</div>'+
    '<div class="line"><label for="fit">映像のサイズ</label><select id="fit"><option value="cover">画面いっぱい</option><option value="contain" '+(settings.fit?'selected':'')+'>全体を表示</option></select></div>'+
-   '<div class="line"><label for="level">効果音 <output id="levelText">'+Math.round(settings.fx*100)+'%</output></label><input id="level" type="range" min="0" max="100" value="'+Math.round(settings.fx*100)+'"></div>'+
+   (externalDJ()&&!settings.djFX?'':'<div class="line"><label for="level">効果音 <output id="levelText">'+Math.round(settings.fx*100)+'%</output></label><input id="level" type="range" min="0" max="100" value="'+Math.round(settings.fx*100)+'"></div>')+
    '<p class="hint">画面をタップして操作を表示。ピンで固定できます。Apple Musicの操作中は18秒以上表示します。</p>'+
-   '<p class="hint">曲の再生と一時停止はAppleのプレーヤー内で操作します。曲の音量は接続先で調整してください。</p>'+
+   (externalDJ()?'<p class="hint">曲と音量はdjayで操作します。効果音のオン・オフは「iPad・HDMI」で切り替えます。</p>':'<p class="hint">曲の音量は接続先で調整します。iPadで音量を変えるには「iPad・HDMI」からdjayを併用してください。</p>')+
    (frameUrl?button('stop','Apple Musicの再生を終了','caution'):''));
 }
 function select(id,values,val,unit){
@@ -578,6 +631,7 @@ function prepare(){
  button('ready','準備完了','primary'));
 }
 function shanko(i){
+ if(externalDJ())return djFlow(i);
  if(i===0)return prepare();
  if(i===2||i===3){
    if(mic===i){mic=false;step=i+1;viewPlayer(!!frameUrl);return}
@@ -591,13 +645,14 @@ function shanko(i){
  panel();
 }
 function juice(i){
+ if(externalDJ()){step=i===0?1:0;panel();notify('djayで'+(i+1)+'曲目を再生してください');return}
  step=i===0?1:0;
  const k=i===0?'first':'second';
  if(!settings.links[k]&&settings.links.squeeze)notify('リストから'+(i+1)+'曲目を選んでください');
  loadSlot(settings.links[k]?k:'squeeze');panel();
 }
-function initSound(){
- if(!ctx){
+function initSound(resume=true){
+ if(!ctx||ctx.state==='closed'){
    const AudioCtor=window.AudioContext||window.webkitAudioContext;
    ctx=new AudioCtor();
    sfxGain=ctx.createGain();sfxGain.gain.value=settings.fx;
@@ -605,9 +660,10 @@ function initSound(){
    compressor.threshold.value=-12;compressor.ratio.value=12;
    sfxGain.connect(compressor).connect(ctx.destination);
  }
- if(ctx.state!=='running')ctx.resume().catch(()=>notify('効果音をもう一度押してください'));
+ if(resume&&ctx.state!=='running')ctx.resume().catch(()=>notify('効果音をもう一度押してください'));
 }
 function sound(button){
+ if(externalDJ()&&!settings.djFX)return;
  try{initSound();SYNTH[button.dataset.fx]();button.classList.add('hit');setTimeout(()=>button.classList.remove('hit'),170)}
  catch{notify('このブラウザでは効果音を鳴らせません')}
 }
@@ -832,12 +888,14 @@ async function awake(){
  try{releaseWake=await navigator.wakeLock.request('screen');releaseWake.addEventListener('release',()=>releaseWake=null,{once:true})}catch{}
 }
 function showMusicChoice(){
+ if(externalDJ())return djVolume();
  const slot=current==='toast'?(step===6?'dance':'intro'):current;
  if(!frameUrl||frameCat===current||open)return musicButton();
  modal('playing','Apple Music',choose('switch',slot,slots[slot]+'のプレイリスト','primary')+
  '<p class="hint">別のリストを開くと、今のプレーヤーは終了します。</p><div class="tray">'+button('reopen','今のプレーヤーを表示')+button('stop','再生を終了')+'</div>');
 }
 function press(cmd,k){
+ if(/^(hd-|dj-|hdmi$)/.test(cmd))return hdPress(cmd);
  switch(cmd){
   case 'media':editMedia();break;
   case 'settings':showSetup();break;
@@ -908,7 +966,13 @@ function release(){fingers.clear();schedule()}
 window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',()=>{
  release();drawOnce();
+ if(document.hidden&&externalDJ()){returnToMonitor=true;releaseEffects()}
  if(!document.hidden){
+   if(externalDJ()){
+     preferMix();
+     if(returnToMonitor&&!dialog&&!pinned)visible(false);
+     returnToMonitor=false;
+   }
    awake();
    const f=$('film');
    if(!f.hidden&&f.paused)f.play().catch(()=>notify('映像をタップしてください'));
@@ -922,8 +986,220 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('resize',()=>{measure();drawOnce()});
 if('ResizeObserver' in window)new ResizeObserver(measure).observe($('dock'));
+
+// iPad + HDMI: Safari owns the muted display. Music and its gain stay in djay.
+// There is no device readback for the amplifier, so checks are explicit and temporary.
+const djStore='https://apps.apple.com/jp/app/djay-dj-%E3%82%A2%E3%83%97%E3%83%AA-%E3%83%9F%E3%82%AD%E3%82%B5%E3%83%BC/id450527929?platform=ipad';
+const djRun='shortcuts://run-shortcut?name=MUSCLE%20DJ';
+const hdChecks=[['route','店のスピーカーから曲が聞こえた'],['gain','HDMIを抜かずに曲を小さくして戻せた'],['screen','STAGEに戻っても曲と映像が続いた']];
+let hdChecked=new Set(),fxTrial=null,hdMessage='',returnToMonitor=false,hdTimer;
+function externalDJ(){return settings.musicSource==='djay'}
+function hasMix(){
+ try{return navigator.audioSession?.type==='ambient'}catch{return false}
+}
+function preferMix(){
+ try{if(navigator.audioSession)navigator.audioSession.type=externalDJ()?'ambient':'auto'}catch{}
+ return hasMix();
+}
+function releaseEffects(){
+ cancelChime();
+ const old=ctx;ctx=null;noiseBuf=null;sfxGain=null;seOut=null;
+ if(old&&old.state!=='closed'){try{old.close().catch(()=>{})}catch{}}
+}
+function showMode(){
+ const dj=externalDJ();
+ document.body.classList.toggle('djay',dj);
+ $('hdmi').setAttribute('aria-pressed',String(dj));
+ setText('hdmiText',dj?'HDMI · djay':'HDMI');
+ $('effects').hidden=dj&&!settings.djFX;
+ $('djTools').hidden=!dj||!!settings.djFX;
+ $('quickDJ').hidden=!dj||!settings.djShortcut;
+ $('music').hidden=dj&&!!settings.djShortcut;
+ if(dj&&!settings.djShortcut){
+   setText('musicText','djayで音量調整');
+   $('music').setAttribute('aria-label','djayで音量調整');
+ }
+}
+function setDJ(on){
+ if(on===externalDJ())return;
+ if(on&&frameUrl&&!confirm('STAGE内のApple Musicを終了して、djayで曲を操作しますか？ 登録済みのリンクは残ります。'))return;
+ if(on&&frameUrl)stopMusic();
+ releaseEffects();
+ settings.musicSource=on?'djay':'apple';
+ if(on)settings.djFX=false;
+ hdChecked.clear();hdMessage='';step=0;mic=false;
+ preferMix();
+ const saved=save();
+ panel();showHdmi();
+ if(!saved)notify('今回のみ設定を切り替えました');
+}
+function hdmiSetup(){
+ return '<div class="hdSteps"><div><b>1</b><span>iPadとJOYSOUNDをHDMIでつなぎ、接続先の音量を小さくします。</span></div>'+
+ '<div><b>2</b><span>djayでApple Musicにサインインし、プレイリストの曲を再生。出力先を選べる場合は「Main Output」でHDMIの機器を選びます。</span></div>'+
+ '<div><b>3</b><span>曲の音量はdjayのミキサーで、再生中のデッキの縦フェーダーを上下します。全体は「Dashboard → Settings → Main volume」で調整できます。</span></div></div>';
+}
+function showHdmi(){
+ const dj=externalDJ();
+ const guide='<a href="'+djStore+'" target="_blank" rel="noopener noreferrer">App Storeでdjayを見る ↗</a>';
+ const top='<div class="hdStatus"><div><small>曲の再生・音量</small><b>'+(dj?'djay で調整':'Apple Music ＋ 接続機器')+'</b></div><span>'+(dj?'併用中':'通常')+'</span></div>';
+ if(!dj){
+   modal('hdmi','iPad・HDMI',top+
+    '<p>今の再生方法では、SafariからApple Musicの曲の音量は変えられません。iPadで音量を変えるには、同じiPadでdjayを使います。</p>'+
+    button('dj-on','djayと併用する','primary')+
+    '<p class="hint">STAGEは映像を担当します。切替時にブラウザの再生は終了します。設定とリンクは残ります。</p>'+
+    hdmiSetup()+'<div class="tray">'+guide+button('hd-check','音のテスト')+'</div>'+
+    '<p class="hint">Apple Musicの契約とiPadOS 15以降が必要です。djayには有料機能もあります。開発者登録は不要です。</p>');
+   return;
+ }
+ modal('hdmi','iPad・HDMI',top+
+   '<p>djayのミキサーで、曲を流しながら縦フェーダーを上下します。アプリ切り替え中はモニターにも操作が映ります。</p>'+
+   '<div class="tray">'+button('dj-volume',settings.djShortcut?'djayを開く ↗':'音量の変え方','primary')+button('hd-check','接続テスト')+'</div>'+
+   (settings.djShortcut?button('dj-how','<b>音量の変え方</b><span>›</span>','choice'):'')+
+   button('dj-setup','<b>djayの起動設定</b><span>'+(settings.djShortcut?'設定済み':'任意')+' ›</span>','choice')+
+   button('dj-fx','<b>STAGEの効果音</b><span>'+(settings.djFX?'オン':'オフ')+'　切替</span>','choice')+
+   '<p class="hint">'+(settings.djFX?(hasMix()?'Safariに他のアプリとの同時再生をリクエストしています。':'この環境では同時再生を指定できません。')+' 曲が止まる場合は効果音をオフにしてください。':'最初は映像だけを流します。曲を流したまま接続テストで効果音を試せます。')+'</p>'+
+   '<div class="tray">'+button('dj-done','映像に戻る','primary')+button('dj-off','通常版に戻す')+'</div>'+
+   '<p class="hint">通常版に戻してもdjayは止まりません。二重再生を防ぐには先にdjayを停止してください。</p>');
+}
+function hdmiLink(){
+ if(window.location?.hash!=='#hdmi'||dialog||busy)return;
+ visible(true);showHdmi();
+}
+window.addEventListener('hashchange',hdmiLink);
+function djVolume(){
+ if(!externalDJ())return showHdmi();
+ if(settings.djShortcut){
+   returnToMonitor=true;
+   if(dialog)dismiss();
+   visible(false);
+   window.location.href=djRun;
+   return;
+ }
+ djHow();
+}
+function djHow(){
+ modal('dj-volume','djayで音量調整',hdmiSetup()+
+ '<p>ホームボタンを2回押してdjayへ切り替え、調整したらSafariへ戻ります。djayをDockに置くと素早く切り替えられます。</p>'+
+ '<div class="tray">'+button('dj-setup','起動ボタンを設定','primary')+button('hdmi','HDMI設定')+'</div>'+
+ '<div class="tray"><a href="'+djStore+'" target="_blank" rel="noopener noreferrer">App Storeでdjayを見る ↗</a></div>');
+}
+function djShortcut(){
+ modal('dj-setup','djayの起動設定',
+   '<p>iPadの「ショートカット」で一度だけ設定すると、STAGEからdjayに切り替えられます。音量はdjay側で調整します。</p>'+
+   '<div class="hdSteps"><div><b>1</b><span>ショートカットを新規作成し、「Appを開く」を追加します。</span></div>'+
+   '<div><b>2</b><span>開くAppに「djay」を選び、名前を <strong>MUSCLE DJ</strong> にして保存します。半角スペースを1つ入れます。</span></div>'+
+   '<div><b>3</b><span>ショートカットでdjayが開くことを確かめてから、ここに戻って起動ボタンを有効にしてください。</span></div></div>'+
+   '<div class="tray"><a href="shortcuts://create-shortcut">新規作成を開く ↗</a>'+button('hdmi','戻る')+'</div>'+
+   button('dj-config',settings.djShortcut?'起動ボタンを無効にする':'作成済み・起動ボタンを有効にする','primary')+
+   '<p class="hint">同名の別のショートカットがある場合は有効にしないでください。設定しなくてもDockで切り替えられます。</p>');
+}
+function showChecks(){
+ cancelChime();
+ const dj=externalDJ();
+ const checks=hdChecks.filter(([k])=>dj||k!=='gain');
+ const done=checks.every(([k])=>hdChecked.has(k));
+ const list=checks.map(([k,text])=>'<label class="hdCheck"><input type="checkbox" data-check="'+k+'" '+(hdChecked.has(k)?'checked':'')+'>'+text+'</label>').join('');
+ modal('hd-check','HDMI接続テスト',
+  '<p>まず接続先の音量を絞ってください。'+(dj?'djayで':'Apple Musicで')+'曲を再生し、店のスピーカーで確認した項目にチェックを入れます。</p>'+
+  '<div class="hdList">'+list+'</div><p class="hint" id="hdResult">'+(done?'今回の確認が完了しました（手動）':'音が出ている場所は自動判定できません。')+'</p>'+
+  '<h2>Safariのテスト音</h2><p>小さい音を2回鳴らします。曲とは別の音です。'+(dj?'機種によっては曲が一時停止するので、営業前に試してください。':'')+'</p>'+
+  button('hd-tone','テスト音を鳴らす','primary')+
+  '<p class="hint" id="toneState" role="status">'+esc(hdMessage)+'</p>'+
+  '<p class="hint">聞こえないときはHDMI入力・接続先の音量・Bluetooth出力先を確認してください。テスト音だけが鳴るときは曲の再生先を確認します。</p>'+
+  '<div class="tray">'+button('hd-clear','チェックを外す')+button('hdmi','HDMI設定')+'</div>');
+}
+function leaveCheck(){
+ cancelChime();
+ if(externalDJ()&&!settings.djFX)releaseEffects();
+}
+function cancelChime(){
+ const trial=fxTrial;fxTrial=null;
+ if(!trial)return;
+ clearTimeout(trial.deadline);
+ try{trial.gain?.disconnect()}catch{}
+ for(const osc of trial.notes){try{osc.stop()}catch{}}
+}
+function toneStatus(message){
+ hdMessage=message;
+ if(dialog==='hd-check'&&$('toneState'))setText('toneState',message);
+}
+async function testChime(){
+ cancelChime();
+ const trial=fxTrial={notes:[]};
+ try{
+   if(externalDJ())preferMix();
+   initSound(false);
+   const audio=ctx;
+   trial.deadline=setTimeout(()=>{if(fxTrial===trial){leaveCheck();toneStatus('音声が中断されました。接続を確認し、もう一度お試しください。')}},3200);
+   if(audio.state!=='running')await audio.resume();
+   if(fxTrial!==trial)return;
+   if(audio.state!=='running')throw Error('paused');
+   const gain=trial.gain=audio.createGain();
+   gain.gain.value=.036;gain.connect(audio.destination);
+   [440,660].forEach((hz,i)=>{
+     const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+.045+i*.38;
+     o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.7,t+.025);
+     g.gain.linearRampToValueAtTime(0,t+.25);o.connect(g).connect(gain);
+     trial.notes.push(o);
+     if(i)o.onended=()=>{
+       if(trial!==fxTrial)return;
+       cancelChime();
+       if(externalDJ()&&!settings.djFX)releaseEffects();
+       toneStatus('店のスピーカーから2音聞こえましたか？ 曲も別に確認してください。');
+     };
+     o.start(t);o.stop(t+.27);
+   });
+   toneStatus('テスト音を再生中…');
+ }catch{if(fxTrial===trial){leaveCheck();toneStatus('テスト音を開始できませんでした。Safariで開き直してください。')}}
+}
+function djFlow(i){
+ if(i===0){modal('dj-prep','シャンコの準備','<p>djayで導入曲とダンス曲を用意します。マイク中は曲のフェーダーを下げてください。曲の開始・停止・音量変更はすべて手動です。</p>'+button('dj-ready','準備完了','primary'));return}
+ if(i===2||i===3){
+   const off=mic===i;mic=off?false:i;step=off?i+1:i;panel();
+   notify(off?'djayで元の音量に戻してください':'djayで曲の音量を下げてください');return;
+ }
+ mic=false;step=i+1;panel();
+ notify(i===1?'djayで導入曲を再生してください':i===4?'djayで曲を止めてください':'djayでダンス曲を再生してください');
+}
+function hdPress(cmd){
+ switch(cmd){
+   case 'hdmi':showHdmi();break;
+   case 'dj-on':setDJ(true);break;
+   case 'dj-off':setDJ(false);break;
+   case 'dj-done':dismiss();visible(false);break;
+   case 'dj-volume':djVolume();break;
+   case 'dj-how':djHow();break;
+   case 'dj-setup':djShortcut();break;
+   case 'dj-config':settings.djShortcut=!settings.djShortcut;save();panel();showHdmi();break;
+   case 'dj-fx':settings.djFX=!settings.djFX;if(!settings.djFX)releaseEffects();preferMix();save();panel();showHdmi();break;
+   case 'dj-ready':step=1;mic=false;dismiss();panel();break;
+   case 'hd-check':showChecks();break;
+   case 'hd-tone':testChime();break;
+   case 'hd-clear':hdChecked.clear();showChecks();break;
+ }
+}
+$('sheet').addEventListener('input',e=>{
+ const k=e.target.dataset?.check;
+ if(!hdChecks.some(r=>r[0]===k)||dialog!=='hd-check')return;
+ if(e.target.checked)hdChecked.add(k);else hdChecked.delete(k);
+ const done=hdChecks.every(([id])=>(!externalDJ()&&id==='gain')||hdChecked.has(id));
+ setText('hdResult',done?'今回の確認が完了しました（手動）':'音が出ている場所は自動判定できません。');
+});
+function routeChanged(){
+ clearTimeout(hdTimer);
+ hdTimer=setTimeout(()=>{
+  hdChecked.clear();hdMessage='機器が変わりました。再度確認してください。';
+  if(dialog==='hd-check')showChecks();
+  if(externalDJ())preferMix();
+  // Never resume a stale effect through the iPad speaker on cable removal.
+  releaseEffects();
+ },500);
+}
+navigator.mediaDevices?.addEventListener?.('devicechange',routeChanged);
+
 async function start(){
- panel();drawOnce();awake();
+ if(externalDJ())preferMix();
+ panel();drawOnce();awake();hdmiLink();
  try{await openStorage();media=await readMedia()}catch{storage=null}
  syncMedia();
 }
