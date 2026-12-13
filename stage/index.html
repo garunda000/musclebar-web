@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MUSCLE STAGE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050a0b">
+<title>MUSCLE MUSIC · STAGE</title>
+<style>
+:root{color-scheme:dark;--ac:#50f0a3;--muted:#b2b6c0;--pad:clamp(14px,3vw,48px);--bottom:max(env(safe-area-inset-bottom),var(--pad));--line:rgba(255,255,255,.13);--chip:rgba(255,255,255,.075);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;color:#fafbfc;background:#020508}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button,input,select,a{font:inherit;color:inherit}
+button,a{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:0;border-radius:13px;background:var(--chip);padding:0 16px;min-height:46px;cursor:pointer;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none;touch-action:manipulation}
+button:active,a:active{filter:brightness(1.3);transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button i,a i{display:flex;font-style:normal;pointer-events:none}
+i svg{width:21px;height:21px}
+.square{padding:0;min-width:46px}
+#stage,#ambient,#film,#photo,#laser,#surface,#controls,#sheet{position:fixed;inset:0;width:100%;height:100%}
+#stage{background:#010305}
+#ambient{background:radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--ac) 13%,#04070d),#02050a 78%)}
+#surface{background:none;border:0;cursor:pointer;touch-action:manipulation;border-radius:0}
+#film,#photo{background:#000;object-fit:cover}
+.fit #film,.fit #photo{object-fit:contain}
+.wordmark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) skew(-10deg);transition:top .38s ease;width:max-content;text-align:center;filter:drop-shadow(0 10px 20px rgba(0,0,0,.45))}
+body:not(.clean) .wordmark{top:41%}
+.metal{display:block;font:1000 min(15.5vw,22vh)/.88 "Arial Black","Arial Bold",Impact,Arial,sans-serif;letter-spacing:-.075em;padding:0 .12em .065em 0;transform:scaleX(.89);background:linear-gradient(179deg,#fff 2%,#fbffff 30%,#c0d2d8 51%,#80919c 53%,#f5fbff 79%,#c5d0d6 99%);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:.008em rgba(255,255,255,.7)}
+.submark{display:flex;align-items:center;justify-content:center;gap:.55em;color:var(--ac);font:1000 min(5.4vw,7.6vh)/1 "Arial Black",Arial,sans-serif;letter-spacing:.42em;padding-left:.4em;text-shadow:0 0 25px color-mix(in srgb,var(--ac) 38%,transparent)}
+.submark i{width:1.75em;height:.09em;background:linear-gradient(90deg,transparent,var(--ac))}
+.submark i:last-child{transform:rotate(180deg);margin-left:-.42em}
+#controls{pointer-events:none;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(17px,env(safe-area-inset-top),2.1vw) max(var(--pad),env(safe-area-inset-right)) var(--bottom) max(var(--pad),env(safe-area-inset-left));background:linear-gradient(#0009,transparent 19%,transparent 56%,#0008);transition:opacity .24s}
+#controls>*,#player[data-open=yes]{pointer-events:auto}
+header,#dock,#player{transition:transform .28s cubic-bezier(.2,.78,.2,1),opacity .22s}
+.clean #controls{opacity:0;pointer-events:none}
+.clean #controls>*,.clean #player[data-open=yes]{pointer-events:none}
+.clean header{transform:translateY(-100%)}
+.clean #dock{transform:translateY(115%)}
+header,.brand,.tools,.toprow,.extra,nav,.bottomrow,.player-head,.player-foot,.sheet-head,.line,.tray{display:flex;align-items:center}
+header,.toprow,.sheet-head,.player-head,.player-foot,.line{justify-content:space-between}
+header{width:100%;gap:8px}
+.brand{font:900 18px/1 Arial,sans-serif;letter-spacing:-.04em;gap:10px;color:white;text-shadow:0 1px 8px #000}
+.brand svg{color:var(--ac)}
+.tools,.extra,.tray{gap:8px}
+.tools button,.glass{background:rgba(16,19,25,.91);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 #ffffff08,0 10px 28px #0004}
+.tools button{background:rgba(12,16,19,.79);border-radius:24px}
+.glass{border-radius:26px}
+#dock{width:min(100%,1050px);padding:14px 18px 18px;box-shadow:inset 0 1px 0 #ffffff0c,0 24px 50px rgba(0,0,0,.45);background:linear-gradient(125deg,rgba(31,35,40,.97),rgba(12,15,19,.96))}
+.toprow{gap:16px}
+nav{gap:5px;min-width:0;flex:1}
+nav button{flex:1;padding:0 8px;color:#e0e2e5;background:none;min-height:48px;font-size:17px}
+nav button[aria-pressed=true],.primary,#pin[aria-pressed=true],.pill.on{color:#06100c;background:var(--ac)}
+nav button[aria-pressed=true]{box-shadow:inset 0 1px 0 #fff5}
+.extra{border-left:1px solid var(--line);padding-left:14px}
+.extra button{background:#ffffff0a}
+.bottomrow{gap:15px;border-top:1px solid var(--line);margin-top:13px;padding-top:14px}
+#music{width:34%;padding:0 12px 0 0;justify-content:flex-start;gap:13px;font-size:17px;background:none}
+#music b{flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#music>i{color:var(--muted)}
+.disc{display:grid;place-items:center;background:linear-gradient(140deg,#ffffff1c,#ffffff09);border:1px solid var(--line);width:52px;height:52px;flex:none;border-radius:14px;color:var(--ac)}
+.disc svg{width:28px;height:28px}
+#effects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1;gap:9px}
+#effects button{background:linear-gradient(170deg,#ffffff19,#ffffff0d);box-shadow:inset 0 0 0 1px #ffffff15,0 3px 0 #0005;padding:0 4px;min-height:54px;font-size:clamp(14px,1.5vw,17px)}
+#effects button.hit{background:var(--ac);color:#081209;transform:translateY(2px)}
+#flow{display:flex;gap:7px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+#flow button{padding:0 12px;flex:1;font-size:15px;min-height:48px}
+#flow .next{box-shadow:inset 0 0 0 2px var(--ac);color:var(--ac);animation:beat 1.6s infinite}
+#flow .mic{color:white;background:#cb273e;box-shadow:none}
+@keyframes beat{50%{background:color-mix(in srgb,var(--ac) 20%,transparent)}}
+#player{position:absolute;bottom:calc(var(--bottom) + var(--dock-h,160px) + 9px);width:min(500px,95%);padding:10px 14px;left:max(calc(50% - 525px),var(--pad),env(safe-area-inset-left));background:#101318;transform-origin:bottom left;z-index:3}
+#controls #player[data-open=no]{transform:translateX(-150%);opacity:0;pointer-events:none}
+#embed iframe{display:block;width:100%;height:min(385px,max(162px,calc(100dvh - var(--dock-h,160px) - var(--bottom) - 168px)));border:0;background:#141519;border-radius:12px}
+.player-head,.player-foot{gap:8px}
+.player-head{margin-bottom:5px}
+.player-foot{margin-top:8px}
+.player-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-foot button,.player-foot a,.player-head button{font-size:14px;padding:0 10px;min-height:38px;background:transparent}
+.player-foot a{color:var(--ac)}
+#sheet{z-index:6;background:#010409b8;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#dialog{display:flex;flex-direction:column;max-height:100%;width:min(670px,100%);min-height:0;background:#14171c;overflow:hidden}
+.sheet-head{padding:14px 22px;border-bottom:1px solid var(--line);gap:8px}
+.sheet-head h1{font-size:21px;margin:0}
+#body{overflow:auto;padding:20px 22px 24px;overscroll-behavior:contain;font-size:16px}
+#body p{color:var(--muted);font-size:15px;line-height:1.62;margin:0 0 16px}
+#body strong{color:white}
+#body h2{font-size:16px;margin:22px 0 9px}
+#body label{display:block;font-weight:700;font-size:15px}
+input[type=url],input[type=text],select{display:block;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#080b0f;padding:9px 12px;max-width:100%;font-size:16px}
+input[type=url],input[type=text]{width:100%;margin:6px 0 14px;user-select:text;-webkit-user-select:text}
+input[type=range]{width:min(44vw,230px)}
+input,select{accent-color:var(--ac)}
+.line{gap:12px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--line)}
+.line span,.line b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.line button{padding:0 12px;min-height:42px}
+#body .tray{margin:12px 0;flex-wrap:wrap}
+#body .tray>*{flex:1}
+#body .hint{margin:12px 0 0;font-size:14px;color:#aab0bb}
+#body .primary{width:100%;min-height:50px}
+#body .choice{width:100%;justify-content:space-between;margin-bottom:8px}
+#body .choice span{color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+#body .choice b{overflow:hidden;text-overflow:ellipsis}
+#body .caution{color:#ff9ba4}
+#body .sticky{position:sticky;bottom:-24px;padding:10px 0 16px;background:#14171c}
+#notice{position:fixed;z-index:10;bottom:clamp(18px,5vh,48px);left:50%;transform:translateX(-50%);border:1px solid var(--line);border-radius:14px;font-size:15px;font-weight:700;line-height:1.45;color:white;background:#1b2229;box-shadow:0 4px 24px #0007;padding:14px 22px;pointer-events:none;max-width:90%;width:max-content}
+@media(max-width:950px){
+  :root{--pad:16px}
+  #dock{padding:12px}nav button{font-size:15px;gap:5px;padding:0 6px}
+  #music{width:31%;font-size:15px}#effects{gap:6px}
+  .extra{gap:3px;padding-left:8px}.toprow{gap:8px}
+  #effects button{font-size:14px}#music>i{display:none}
+}
+@media(max-width:740px){
+  :root{--pad:12px}
+  .brand{font-size:15px;gap:7px}.brand svg{width:27px}
+  .tools{gap:6px}.tools button{font-size:14px;padding:0 12px}
+  .toprow{gap:4px}nav{gap:3px}nav button{font-size:14px;min-height:44px}
+  nav button i{display:none}.extra{border:0;padding-left:0}
+  #hide{padding:0 10px;font-size:14px}#hide i{display:none}
+  .bottomrow{gap:6px}.disc{width:40px;height:40px}
+  #music{gap:7px;padding:0;font-size:14px}
+  #effects button{font-size:13px}
+  #flow button{font-size:14px;padding:0 10px}
+}
+@media(max-width:610px) and (orientation:portrait){
+  .brand{font-size:0;gap:0}.brand svg{width:36px}
+  .bottomrow{flex-direction:column;align-items:stretch;padding-top:9px;margin-top:9px;gap:10px}
+  #music{width:100%;gap:12px;font-size:16px}#music>i{display:flex}
+  .toprow{display:block}.extra{position:absolute;right:10px;top:68px}
+  #effects{gap:5px;grid-template-columns:1.28fr 1fr 1fr 1fr}
+  nav button{font-size:14px;padding:0 5px;flex:auto}
+  #flow{margin-top:5px;display:grid;grid-template-columns:repeat(3,1fr)}
+  #flow button{min-height:40px;font-size:13px;padding:0 3px}
+  body.flowing .extra{top:auto;bottom:76px}
+  #music b{padding-right:106px}
+  #music>i{display:none}
+  #effects button{font-size:13px;min-height:48px;padding:0}
+  #player{left:2.5%;padding:8px 10px}
+  #body,.sheet-head{padding:14px}#body .sticky{bottom:-14px}
+  .sheet-head h1{font-size:19px}
+  #body .line{font-size:14px;gap:5px}
+  .line button{padding:0 9px}
+  body:not(.clean) .wordmark{top:36%}
+  .metal{font-size:20vw}.submark{font-size:7vw}
+  .player-foot a,.player-foot button{font-size:13px;padding:0 5px}
+}
+@media(max-height:530px) and (orientation:landscape){
+  :root{--pad:10px}
+  #controls{padding-top:max(9px,env(safe-area-inset-top))}
+  .tools button,.extra button{font-size:14px;min-height:38px}.square{min-width:38px}
+  #dock{border-radius:20px;padding:9px 12px 11px}
+  nav button{min-height:39px;font-size:14px;padding:0 6px}
+  .bottomrow{margin-top:7px;padding-top:8px;gap:10px}
+  #effects button{min-height:42px;font-size:13px}
+  #music{width:29%;gap:8px;font-size:14px;min-height:42px}
+  .disc{width:39px;height:39px;border-radius:10px}
+  #flow{margin-top:6px;gap:4px}
+  #flow button{font-size:14px;min-height:39px;padding:0 8px}
+  body:not(.clean) .wordmark{top:39%}
+  .metal{font-size:18vh}.submark{font-size:6.4vh}
+  body.flowing:not(.clean) .wordmark{top:34%}
+  #player{bottom:auto;top:max(5px,env(safe-area-inset-top));max-height:96%;overflow:auto;left:50%;transform:translateX(-50%);width:min(470px,70%);padding:6px 12px}
+  #controls #player[data-open=no]{transform:translate(-50%,-130%)}
+  #embed iframe{height:calc(100dvh - 118px)}
+  .player-head,.player-foot{margin:1px 0}
+  body.has-player #dock,body.has-player header{visibility:hidden}
+  .sheet-head{padding:7px 15px}#body{padding:12px 16px}#body .sticky{bottom:-12px}
+}
+@media(max-width:575px) and (orientation:landscape){
+  .brand{font-size:13px}#effects{grid-template-columns:1.38fr .84fr .92fr 1.11fr}
+  .disc{display:none}#music{width:23%}#effects button{font-size:12px;padding:0}nav button{font-size:13px;padding:0 4px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<main id="stage" aria-label="店内モニター">
+  <div id="ambient" aria-hidden="true">
+    <canvas id="laser"></canvas>
+    <div class="wordmark">
+      <span class="metal">MUSCLE</span>
+      <span class="submark"><i></i>MUSIC<i></i></span>
+    </div>
+  </div>
+  <video id="film" playsinline webkit-playsinline disablepictureinpicture disableremoteplayback muted preload="metadata" hidden></video>
+  <img id="photo" alt="" hidden>
+  <button id="surface" aria-label="操作パネルの表示と非表示"></button>
+</main>
+<div id="controls">
+  <header>
+    <div class="brand"><svg width="35" height="30" viewBox="0 0 36 30" fill="none"><path d="M2 12v6m5-11v16m5-20v24m6-17v10m6-17v24m5-20v16m5-11v6" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>MUSCLE MUSIC</div>
+    <div class="tools">
+      <button data-cmd="media"><i data-icon="film"></i>映像管理</button>
+      <button data-cmd="settings"><i data-icon="gear"></i>設定</button>
+      <button data-cmd="full" id="full" class="square" aria-label="全画面表示"><i data-icon="full"></i></button>
+    </div>
+  </header>
+  <section id="player" class="glass" data-open="no" aria-label="Apple Music" inert>
+    <div class="player-head"><b id="nowTitle"></b><button class="square" data-cmd="fold" aria-label="プレーヤーをしまう"><i data-icon="down"></i></button></div>
+    <div id="embed"></div>
+    <div class="player-foot"><button data-cmd="stop"><i data-icon="stop"></i>再生を終了</button>
+      <a id="appleOpen" target="_blank" rel="noopener noreferrer">Apple Musicで開く</a></div>
+  </section>
+  <section id="dock" class="glass" aria-label="操作パネル">
+    <div class="toprow">
+      <nav id="tabs" aria-label="カテゴリ"></nav>
+      <div class="extra">
+        <button id="pin" class="square" data-cmd="pin" aria-pressed="false" aria-label="操作パネルを固定"><i data-icon="pin"></i></button>
+        <button data-cmd="hide" id="hide"><i data-icon="down"></i>隠す</button>
+      </div>
+    </div>
+    <div id="flow" hidden></div>
+    <div class="bottomrow">
+      <button id="music" data-cmd="music"><span class="disc"><i data-icon="song"></i></span><b id="musicText"></b><i data-icon="playlist"></i></button>
+      <div id="effects" role="group" aria-label="効果音">
+        <button data-fx="airhorn">エアホーン</button><button data-fx="cheer">歓声</button><button data-fx="drumroll">ドラム</button><button data-fx="cymbal">シンバル</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="sheet" hidden>
+  <div id="dialog" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" class="glass">
+    <div class="sheet-head"><h1 id="sheetTitle"></h1><button class="square" data-cmd="close" aria-label="閉じる"><i data-icon="x"></i></button></div>
+    <div id="body"></div>
+  </div>
+</div>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<input id="files" type="file" multiple accept="video/*,image/*,.mp4,.mov,.m4v" hidden>
+<script>
+/* ---------- 効果音（ファイルがなければ合成音） ---------- */
+let noiseBuf = null;
+function noise() {
+  if (!noiseBuf) {
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = ctx.createBufferSource(); s.buffer = noiseBuf; return s;
+}
+function env(g, t, a, peak, hold, rel) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.setValueAtTime(peak, t + a + hold);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + hold + rel);
+}
+const SYNTH = {
+  airhorn() {
+    const t0 = ctx.currentTime + 0.02;
+    [[0, .16], [.22, .16], [.44, .16], [.66, 1.0]].forEach(([o, len]) => {
+      const t = t0 + o;
+      const g = ctx.createGain(); env(g, t, .015, .32, len, .06);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+      lp.connect(g).connect(seOut || sfxGain);
+      [440, 443.5, 660, 880].forEach((f, k) => {
+        const osc = ctx.createOscillator(); osc.type = k === 2 ? 'square' : 'sawtooth';
+        osc.frequency.setValueAtTime(f * .88, t); osc.frequency.exponentialRampToValueAtTime(f, t + .05);
+        const og = ctx.createGain(); og.gain.value = k === 3 ? .25 : .5;
+        osc.connect(og).connect(lp); osc.start(t); osc.stop(t + len + .1);
+      });
+    });
+  },
+  cymbal(t = ctx.currentTime + 0.02, level = 1) {
+    const n = noise();
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5000;
+    const g = ctx.createGain(); g.gain.setValueAtTime(.55 * level, t); g.gain.exponentialRampToValueAtTime(.0001, t + 2.6);
+    n.connect(hp).connect(g).connect(seOut || sfxGain); n.start(t); n.stop(t + 2.7);
+    const mg = ctx.createGain(); mg.gain.setValueAtTime(.05 * level, t); mg.gain.exponentialRampToValueAtTime(.0001, t + 1.6);
+    const mhp = ctx.createBiquadFilter(); mhp.type = 'highpass'; mhp.frequency.value = 7000;
+    mhp.connect(mg).connect(seOut || sfxGain);
+    [3150, 4170, 5480, 6930, 8120].forEach(f => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(mhp); o.start(t); o.stop(t + 1.7); });
+  },
+  drumroll() {
+    const t0 = ctx.currentTime + 0.02, dur = 2.2, rate = 26;
+    for (let i = 0; i < dur * rate; i++) {
+      const t = t0 + i / rate + (Math.random() - .5) * .006;
+      const lv = .12 + .5 * (i / (dur * rate));
+      const n = noise();
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = .8;
+      const g = ctx.createGain(); g.gain.setValueAtTime(lv, t); g.gain.exponentialRampToValueAtTime(.0001, t + .07);
+      n.connect(bp).connect(g).connect(seOut || sfxGain); n.start(t, Math.random() * 2); n.stop(t + .08);
+    }
+    const te = t0 + dur + .05;
+    const k = ctx.createOscillator(); k.type = 'sine';
+    k.frequency.setValueAtTime(150, te); k.frequency.exponentialRampToValueAtTime(50, te + .3);
+    const kg = ctx.createGain(); kg.gain.setValueAtTime(.9, te); kg.gain.exponentialRampToValueAtTime(.0001, te + .5);
+    k.connect(kg).connect(seOut || sfxGain); k.start(te); k.stop(te + .55);
+    SYNTH.cymbal(te, 1.2);
+  },
+  cheer() {
+    const t0 = ctx.currentTime + 0.02, dur = 3.2;
+    const n = noise();
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = .6;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.35, t0 + .35);
+    g.gain.setValueAtTime(.35, t0 + dur - 1); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    n.connect(bp).connect(g).connect(seOut || sfxGain); n.start(t0); n.stop(t0 + dur);
+    for (let v = 0; v < 7; v++) {
+      const o = ctx.createOscillator(); o.type = 'triangle';
+      const f = 260 + Math.random() * 260, st = t0 + Math.random() * .6;
+      o.frequency.setValueAtTime(f, st); o.frequency.exponentialRampToValueAtTime(f * 1.6, st + .5);
+      o.frequency.exponentialRampToValueAtTime(f * 1.3, st + 1.6);
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 5 + Math.random() * 3;
+      const lg = ctx.createGain(); lg.gain.value = f * .03; lfo.connect(lg).connect(o.frequency);
+      const og = ctx.createGain(); env(og, st, .2, .035, 1.2, .8);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
+      o.connect(lp).connect(og).connect(seOut || sfxGain);
+      o.start(st); lfo.start(st); o.stop(st + 2.3); lfo.stop(st + 2.3);
+    }
+    for (let i = 0; i < 70; i++) {
+      const t = t0 + Math.random() * (dur - .6);
+      const c = noise();
+      const cb = ctx.createBiquadFilter(); cb.type = 'bandpass'; cb.frequency.value = 1200 + Math.random() * 1400; cb.Q.value = 1.2;
+      const cg = ctx.createGain(); cg.gain.setValueAtTime(.18 + Math.random() * .2, t); cg.gain.exponentialRampToValueAtTime(.0001, t + .05);
+      c.connect(cb).connect(cg).connect(seOut || sfxGain); c.start(t, Math.random() * 2); c.stop(t + .06);
+    }
+  },
+};
+
+</script>
+<script>
+'use strict';
+const Stage = (() => {
+  const cats = {work:'営業中', show:'アトラクション', squeeze:'生絞り', toast:'シャンコ'};
+  const listNames = {work:'営業中',show:'アトラクション',squeeze:'生絞り',intro:'シャンコ導入曲',dance:'シャンコダンス'};
+  const slots = {...listNames, first:'生絞り 1曲目',second:'生絞り 2曲目'};
+  const color = {work:'#4aefac',show:'#6ca8ff',squeeze:'#ffa34a',toast:'#ffd36b'};
+  // 共有URLだけを受け取り、Appleのプレーヤー用URLを組み立てる。HTMLの貼り込みは禁止。
+  function apple(value, playlist=false) {
+    try {
+      const url=new URL(value.trim());
+      if(url.protocol!=='https:' || !['music.apple.com','embed.music.apple.com'].includes(url.hostname) || url.username || url.password || url.port) return null;
+      const parts=url.pathname.split('/').filter(Boolean);
+      if(/^[a-z]{2}$/i.test(parts[0]))parts.shift();
+      const kind=parts.shift();
+      if(!['playlist','song','album'].includes(kind) || (playlist && kind!=='playlist') || ![1,2].includes(parts.length))return null;
+      const id=parts.at(-1);
+      if(kind==='playlist' ? !/^pl\.[\w.-]{2,170}$/.test(id) : !/^\d{3,24}$/.test(id))return null;
+      if(parts.some(p=>/[\x00-\x1f<>\\\/]/.test(decodeURIComponent(p))))return null;
+      const track=url.searchParams.get('i');
+      url.hostname='music.apple.com';url.search='';url.hash='';
+      if(kind==='album' && /^\d+$/.test(track||''))url.searchParams.set('i',track);
+      const link=url.href;
+      url.hostname='embed.music.apple.com';
+      url.searchParams.set('theme','dark');
+      return {link,embed:url.href,kind};
+    }catch{return null}
+  }
+  function activeList(media,cat){
+    const own=media.filter(r=>r.cat===cat);
+    return (own.length?own:media.filter(r=>r.cat==='work')).sort((a,b)=>a.order-b.order);
+  }
+  function hideDelay(seconds,player,pinned,dialog,busy,pressed){
+    if(pinned||dialog||busy||pressed)return 0;
+    return 1000*(player?Math.max(seconds,18):seconds);
+  }
+  return {cats,listNames,slots,color,apple,activeList,hideDelay};
+})();
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+const icons={
+ song:'M9 18V5l12-3v14M9 9l12-3M9 18a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0M21 16a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0',
+ work:'M3 10v4m4-8v12m5-16v20m5-17v14m4-10v6',
+ show:'m10 3 2.4 6.6L19 12l-6.6 2.4L10 21l-2.5-6.6L1 12l6.5-2.4L10 3Zm9-2v6m-3-3h6',
+ squeeze:'M21 12a9 9 0 1 1-9-9m-1 9L5 6m6 6-8 1m8-1-5 6m5-6 1 9m-1-9 7 6M15 9q0-7 7-7 0 7-7 7Z',
+ toast:'m7 3-2 9q-.6 4 3 4t3-4L9 3H7ZM8 16v5m-3 0h6m2-9 3-9h2l1 9q.2 4-3 4t-3-4Zm3 4v5m-3 0h6M6 9h4m4 0h5',
+ film:'M4 4h16q2 0 2 2v11q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Zm6 4 5 3.5-5 3.5V8Z',
+ gear:'m10 2-.6 2.5-2.3 1.3-2.5-.7-2.1 3.7 1.9 1.8v2.8l-1.9 1.8 2.1 3.7 2.5-.7 2.3 1.3L10 22h4l.6-2.5 2.3-1.3 2.5.7 2.1-3.7-1.9-1.8v-2.8l1.9-1.8-2.1-3.7-2.5.7-2.3-1.3L14 2ZM15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0',
+ pin:'m14 2 8 8-3 1-4 4v4L5 9h4l4-4 1-3ZM10 14l-8 8',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+ down:'M5 9l7 7 7-7',
+ x:'M5 5l14 14M5 19 19 5',
+ playlist:'M3 5h18M3 11h10M3 17h6m8 0V9l4 1m-4 7a2.6 2.5 0 1 1-5.2 0 2.6 2.5 0 1 1 5.2 0',
+ stop:'M5 5h14v14H5Z'
+};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>';
+for (const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
+const {cats,listNames,slots,color,apple}=Stage;
+const key='muscleStage.1',settings={links:{},seconds:6,fx:.45,fit:false,photo:10,cast:[],dance:[]};
+try{Object.assign(settings,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(settings));return true}
+  catch{notify('このブラウザでは保存できません。閉じるまで有効です。');return false}
+}
+let current='work',pinned=false,clean=false,open=false,dialog='',busy=false,frameUrl='',frameCat='',step=0,mic=false,chosenCast=-1,chosenDance=-1;
+let noticeTimer,hideTimer,releaseWake,storage,media=[],currentMedia='',url='',photoTimer,assetIndex=0,editorCat='work',shown=[],failures=new Set();
+let ctx,sfxGain,seOut=null;
+const fingers=new Set();
+const setText=(id,s)=>{$(id).textContent=s};
+const button=(cmd,title,cl='',data='')=>'<button type="button" data-cmd="'+cmd+'" class="'+cl+'" '+data+'>'+title+'</button>';
+const choose=(cmd,id,title,cl='')=>button(cmd,title,cl,'data-key="'+esc(id)+'"');
+const setInert=(el,on)=>{el.inert=on;el.setAttribute('aria-hidden',String(on))};
+function notify(msg){clearTimeout(noticeTimer);setText('notice',msg);$('notice').hidden=false;noticeTimer=setTimeout(()=>$('notice').hidden=true,2900)}
+function schedule(){
+ clearTimeout(hideTimer);
+ const delay=Stage.hideDelay(settings.seconds,open,pinned,dialog,busy,fingers.size);
+ if(delay&&!clean)hideTimer=setTimeout(()=>visible(false),delay);
+}
+function visible(show){
+ if(dialog)return;
+ clean=!show;
+ document.body.classList.toggle('clean',clean);
+ setInert($('controls'),clean);
+ if(clean){$('notice').hidden=true;$('surface').focus({preventScroll:true})}
+ schedule();
+}
+function player(show){
+ open=!!show&&!!frameUrl;
+ $('player').dataset.open=open?'yes':'no';
+ setInert($('player'),!open);
+ document.body.classList.toggle('has-player',open);
+ schedule();
+}
+function modal(name,title,html){
+ dialog=name;$('sheet').hidden=false;
+ setInert($('controls'),true);$('surface').disabled=true;
+ setText('sheetTitle',title);$('body').innerHTML=html;$('body').scrollTop=0;
+ schedule();
+}
+function dismiss(){
+ if(busy)return;
+ dialog='';$('sheet').hidden=true;$('body').replaceChildren();
+ $('surface').disabled=false;setInert($('controls'),clean);measure();schedule();
+}
+function measure(){document.documentElement.style.setProperty('--dock-h',$('dock').offsetHeight+'px')}
+function setPin(on){
+ pinned=on;$('pin').setAttribute('aria-pressed',String(on));schedule();
+}
+function panel(){
+ document.documentElement.style.setProperty('--ac',color[current]);
+ document.body.classList.toggle('fit',!!settings.fit);
+ document.body.classList.toggle('flowing',current==='toast'||current==='squeeze');
+ $('tabs').innerHTML=Object.entries(cats).map(([id,title])=>'<button data-cat="'+id+'" aria-pressed="'+(current===id)+'"><i>'+icon(id)+'</i>'+title+'</button>').join('');
+ const flow=$('flow');
+ flow.hidden=!['toast','squeeze'].includes(current);
+ let controls='';
+ if(current==='squeeze')controls=['1曲目','2曲目'].map((s,i)=>choose('juice',i,s+'スタート',step===i?'next':'')).join('');
+ if(current==='toast'){
+   controls=['準備','導入曲','お客様マイク','担当マイク','開栓前','開栓後'].map((s,i)=>choose('toast',i,mic===i?'マイク終了':s,mic===i?'mic':step===i?'next':'')).join('');
+ }
+ flow.innerHTML=controls;
+ const slot=current==='toast'?(step===6?'dance':'intro'):current;
+ const assigned=!!settings.links[slot];
+ setText('musicText',frameUrl&&frameCat===current?(open?'プレーヤーをしまう':'プレーヤーを表示'):assigned?slots[slot]+'の曲':'Apple Music を設定');
+ $('music').setAttribute('aria-label',$('musicText').textContent);
+ measure();schedule();
+}
+function setCat(id){
+ if(!(id in cats))return;
+ if(id!==current){current=id;step=0;mic=false;player(false);syncMedia();drawOnce()}
+ panel();
+}
+function viewPlayer(on){player(on);panel()}
+function stopMusic(){
+ $('embed').replaceChildren();frameUrl='';viewPlayer(false);
+}
+function playLink(link,title){
+ const a=apple(link||'');
+ if(!a){editLinks();return}
+ if(frameUrl!==a.link){
+   const f=document.createElement('iframe');
+   f.title='Apple Music ・ '+title;
+   f.setAttribute('allow','autoplay; encrypted-media; fullscreen; clipboard-write; web-share');
+   f.referrerPolicy='strict-origin-when-cross-origin';
+   f.src=a.embed;
+   $('embed').replaceChildren(f);
+   frameUrl=a.link;
+ }
+ frameCat=current;$('appleOpen').href=a.link;setText('nowTitle',title);
+ dismiss();viewPlayer(true);
+}
+function loadSlot(slot){if(!settings.links[slot])return editLinks(slot);playLink(settings.links[slot],slots[slot])}
+function musicButton(){
+ const slot=current==='toast'?(step===6?'dance':'intro'):current;
+ const active=frameUrl&&frameUrl===settings.links[slot];
+ if(open){viewPlayer(false);return}
+ if(!frameUrl||active)return loadSlot(slot);
+ if(!settings.links[slot]&&current!=='toast'&&current!=='squeeze')return editLinks(slot);
+ viewPlayer(true);
+}
+function showSetup(){
+ modal('settings','設定',
+   button('links','<b>Apple Music</b><span>'+Object.keys(listNames).filter(k=>settings.links[k]).length+' / 5 設定済み</span>','choice')+
+   button('cast','<b>キャストの導入曲</b><span>'+settings.cast.length+'人</span>','choice')+
+   button('dance','<b>ダンス曲</b><span>'+settings.dance.length+'曲</span>','choice')+
+   '<div class="line"><label for="delay">パネルを隠すまで</label>'+select('delay',[3,6,10,15,30],settings.seconds,'秒')+'</div>'+
+   '<div class="line"><label for="photos">写真の表示時間</label>'+select('photos',[5,10,15,30,60],settings.photo,'秒')+'</div>'+
+   '<div class="line"><label for="fit">映像のサイズ</label><select id="fit"><option value="cover">画面いっぱい</option><option value="contain" '+(settings.fit?'selected':'')+'>全体を表示</option></select></div>'+
+   '<div class="line"><label for="level">効果音 <output id="levelText">'+Math.round(settings.fx*100)+'%</output></label><input id="level" type="range" min="0" max="100" value="'+Math.round(settings.fx*100)+'"></div>'+
+   '<p class="hint">画面をタップして操作を表示。ピンで固定できます。Apple Musicの操作中は18秒以上表示します。</p>'+
+   '<p class="hint">曲の再生と一時停止はAppleのプレーヤー内で操作します。曲の音量は接続先で調整してください。</p>'+
+   (frameUrl?button('stop','Apple Musicの再生を終了','caution'):''));
+}
+function select(id,values,val,unit){
+ return '<select id="'+id+'">'+values.map(n=>'<option value="'+n+'" '+(val===n?'selected':'')+'>'+n+unit+'</option>').join('')+'</select>';
+}
+function editLinks(focus=''){
+ const field=k=>'<label>'+slots[k]+'<input type="url" id="url-'+k+'" data-slot="'+k+'" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://music.apple.com/…" value="'+esc(settings.links[k])+'"></label>';
+ modal('links','Apple Music',
+ '<p>Apple Musicでプレイリストを開き、<strong>「…」→「プレイリストを共有」→「コピー」</strong>。使う欄だけに貼り付けてください。</p>'+
+ Object.keys(listNames).map(field).join('')+
+ '<h2>生絞りの曲を指定する</h2><p>曲を直接開く場合は、曲の共有リンクを登録します。</p>'+field('first')+field('second')+
+ '<p class="hint">リンクはこのブラウザに保存されます。共有できないリストは読み込めません。Apple Musicへのサインイン状況によっては試聴のみです。</p>'+
+ '<div class="sticky">'+button('save-links','保存','primary')+'</div>');
+ if(focus&&$('url-'+focus))$('url-'+focus).scrollIntoView({block:'center'});
+}
+function saveLinks(){
+ const next={};
+ for(const k of Object.keys(slots)){
+   const field=$('url-'+k),input=field.value.trim();
+   if(!input)continue;
+   const result=apple(input,k in listNames);
+   if(!result){field.focus();notify(slots[k]+'にApple Musicの'+(k in listNames?'プレイリスト':'曲')+'の共有リンクを貼ってください');return}
+   next[k]=result.link;
+ }
+ settings.links=next;const ok=save();dismiss();panel();
+ if(ok)notify('このブラウザに保存しました');
+}
+function editCollection(key){
+ const cast=key==='cast',items=settings[key];
+ modal(key,cast?'キャストの導入曲':'ダンス曲',
+   '<p>名前とApple Musicの曲の共有リンクを登録します。'+(cast?'リンクを省くと導入曲のプレイリストを開きます。':'')+'</p>'+
+   items.map((r,i)=>'<div class="line"><span>'+esc(r.name)+'</span>'+choose('audition',i,'開く')+choose('delete-item',i,'削除','caution')+'</div>').join('')+
+   '<h2>新しく追加</h2><input id="itemName" maxlength="48" type="text" aria-label="名前" placeholder="'+(cast?'キャスト名':'ダンス曲名')+'"><input id="itemUrl" type="url" autocapitalize="off" autocomplete="off" aria-label="曲の共有リンク" placeholder="https://music.apple.com/…">'+
+   button('add-item','追加','primary')+button('settings','設定に戻る'));
+}
+function addItem(){
+ const name=$('itemName').value.trim(),val=$('itemUrl').value.trim(),a=apple(val);
+ if(!name){$('itemName').focus();return notify('名前を入力してください')}
+ if((val||dialog==='dance')&&!a){$('itemUrl').focus();return notify('曲の共有リンクを確認してください')}
+ settings[dialog].push({name,link:a?.link||''});save();editCollection(dialog);
+}
+function prepare(){
+ const drop=(k,label,sel)=>'<div class="line"><label for="'+k+'">'+label+'</label><select id="'+k+'"><option value="-1">プレイリストから選ぶ</option>'+settings[k].map((r,i)=>'<option value="'+i+'" '+(sel===i?'selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></div>';
+ modal('prep','シャンコの準備',drop('cast','キャスト',chosenCast)+drop('dance','ダンス曲',chosenDance)+
+ '<div class="tray">'+button('cast','キャスト登録')+button('dance','ダンス曲登録')+'</div>'+
+ '<p>各曲はAppleのプレーヤーで再生を押します。マイク中は一時停止、開栓前はプレーヤーを閉じて曲を停止します。ダンスの区間指定と自動復帰はありません。</p>'+
+ button('ready','準備完了','primary'));
+}
+function shanko(i){
+ if(i===0)return prepare();
+ if(i===2||i===3){
+   if(mic===i){mic=false;step=i+1;viewPlayer(!!frameUrl);return}
+   mic=i;step=i;viewPlayer(!!frameUrl);
+   notify(frameUrl?'曲を下げる場合はプレーヤーで一時停止してください':'マイク中です。音量は接続先で調整してください');return;
+ }
+ mic=false;step=i+1;
+ if(i===4){stopMusic();notify('この画面のプレーヤーを終了しました');return}
+ const item=i===1?settings.cast[chosenCast]:settings.dance[chosenDance];
+ if(item?.link)playLink(item.link,item.name);else loadSlot(i===1?'intro':'dance');
+ panel();
+}
+function juice(i){
+ step=i===0?1:0;
+ const k=i===0?'first':'second';
+ loadSlot(settings.links[k]?k:'squeeze');panel();
+}
+function initSound(){
+ if(!ctx){
+   const AudioCtor=window.AudioContext||window.webkitAudioContext;
+   ctx=new AudioCtor();
+   sfxGain=ctx.createGain();sfxGain.gain.value=settings.fx;
+   const compressor=ctx.createDynamicsCompressor();
+   compressor.threshold.value=-12;compressor.ratio.value=12;
+   sfxGain.connect(compressor).connect(ctx.destination);
+ }
+ if(ctx.state!=='running')ctx.resume().catch(()=>notify('効果音をもう一度押してください'));
+}
+function sound(button){
+ try{initSound();SYNTH[button.dataset.fx]();button.classList.add('hit');setTimeout(()=>button.classList.remove('hit'),170)}
+ catch{notify('このブラウザでは効果音を鳴らせません')}
+}
+// 素材はこのブラウザの専用領域に保存。再生中の1件だけファイルを読み出す。
+const volatileFiles=new Map();
+function openStorage(){
+ return new Promise((resolve,reject)=>{
+   const req=indexedDB.open('muscle-stage-v1',1);
+   req.onupgradeneeded=()=>{const db=req.result;db.createObjectStore('index',{keyPath:'id'});db.createObjectStore('files')};
+   req.onsuccess=()=>{storage=req.result;storage.onversionchange=()=>{storage.close();storage=null};resolve()};
+   req.onerror=()=>reject(req.error);
+   req.onblocked=()=>reject(new Error('blocked'));
+ });
+}
+function writeMedia(fn){
+ return new Promise((resolve,reject)=>{
+   const tx=storage.transaction(['index','files'],'readwrite');
+   tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error);
+   try{fn(tx.objectStore('index'),tx.objectStore('files'))}
+   catch(e){tx.abort();reject(e)}
+ });
+}
+function readMedia(id){
+ return new Promise((resolve,reject)=>{
+   if(id&&volatileFiles.has(id))return resolve(volatileFiles.get(id));
+   if(!storage)return resolve(id?null:[]);
+   const req=id?storage.transaction('files').objectStore('files').get(id):storage.transaction('index').objectStore('index').getAll();
+   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function addMedia(files){
+ if(!files.length||busy)return;
+ busy=true;let temp=0,count=0;
+ $('body').innerHTML='<p id="adding">映像を保存中…</p>';
+ try{
+   for(const file of files){
+     const image=/^image\//.test(file.type)||/\.(jpe?g|webp|heic|png|gif)$/i.test(file.name);
+     if(!image&&!/^video\//.test(file.type)&&!/\.(mp4|mov|m4v|webm)$/i.test(file.name))continue;
+     const record={id:Date.now()+'-'+Math.random().toString(36).slice(2),cat:editorCat,name:file.name,image,order:Math.max(0,...media.map(m=>m.order))+1};
+     try{await writeMedia((idx,store)=>{idx.put(record);store.put(file,record.id)})}
+     catch{volatileFiles.set(record.id,file);temp++}
+     media.push(record);count++;
+     setText('adding',count+' / '+files.length);
+   }
+ } finally {
+   busy=false;failures.clear();editMedia(editorCat);syncMedia();
+   notify(temp?'端末に保存できない素材があります。今開いている間だけ使えます':count?count+'件追加しました':'動画か写真を選択してください');
+ }
+}
+function editMedia(cat=current){
+ editorCat=cat;
+ const list=media.filter(r=>r.cat===cat).sort((a,b)=>a.order-b.order);
+ const row=(r,i)=>'<div class="line"><span>'+esc(r.name)+(volatileFiles.has(r.id)?'（一時）':'')+'</span>'+
+   choose('display',r.id,'表示')+(i?choose('up',r.id,'上へ'):'')+choose('remove',r.id,'外す','caution')+'</div>';
+ modal('media','映像管理',
+   '<div class="tray">'+Object.entries(cats).map(([k,name])=>choose('category',k,name,cat===k?'pill on':'pill')).join('')+'</div>'+
+   button('upload','映像・写真を追加','primary')+
+   '<p class="hint">選んだ順に音なしで繰り返します。素材はこのブラウザだけに保存されます。元のファイルは端末に残してください。</p>'+
+   (list.length?list.map(row).join(''):'<p style="margin-top:18px">'+(cat!=='work'&&media.some(r=>r.cat==='work')?'営業中の映像を使用中':'標準の背景を表示中')+'</p>')+
+   '<div class="tray">'+button('prev','前の映像')+button('next','次の映像')+'</div>');
+}
+async function changeMedia(cmd,id){
+ const r=media.find(i=>i.id===id);if(!r)return;
+ if(cmd==='display'){dismiss();setCat(r.cat);syncMedia(id);visible(false);return}
+ if(cmd==='remove'&&!confirm('「'+r.name+'」をこの版の保存先から外しますか？'))return;
+ const list=media.filter(m=>m.cat===r.cat).sort((a,b)=>a.order-b.order);
+ const prev=list[list.indexOf(r)-1];
+ busy=true;
+ try{
+   if(cmd==='remove'){
+     if(!volatileFiles.delete(id))await writeMedia((idx,files)=>{idx.delete(id);files.delete(id)});
+     media=media.filter(m=>m.id!==id);
+   }else if(prev){
+     if(storage)await writeMedia(idx=>{
+       if(!volatileFiles.has(id))idx.put({...r,order:prev.order});
+       if(!volatileFiles.has(prev.id))idx.put({...prev,order:r.order});
+     });
+     [r.order,prev.order]=[prev.order,r.order];
+   }
+   failures.clear();syncMedia();editMedia(editorCat);
+ }catch{notify('変更を保存できませんでした')}finally{busy=false}
+}
+let gen=0;
+function cleanMedia(){
+ clearTimeout(photoTimer);photoTimer=null;
+ const v=$('film');v.onended=v.onerror=null;v.pause();v.removeAttribute('src');v.load();v.hidden=true;
+ const p=$('photo');p.onerror=null;p.removeAttribute('src');p.hidden=true;
+ if(url)URL.revokeObjectURL(url);url='';currentMedia='';
+}
+function armPhoto(){
+ clearTimeout(photoTimer);
+ if(shown.length>1&&!$('photo').hidden)photoTimer=setTimeout(()=>advance(1),settings.photo*1000);
+}
+async function syncMedia(wanted=''){
+ shown=Stage.activeList(media,current).filter(m=>!failures.has(m.id));
+ const found=shown.findIndex(r=>r.id===(wanted||currentMedia));
+ assetIndex=found<0?0:found;
+ const r=shown[assetIndex];
+ if(r&&currentMedia===r.id){
+   $('film').loop=shown.length===1;
+   armPhoto();return;
+ }
+ const ticket=++gen;cleanMedia();
+ $('ambient').hidden=!!r;drawOnce();
+ if(!r)return;
+ currentMedia=r.id;
+ const fail=()=>{
+   if(gen!==ticket)return;
+   failures.add(r.id);notify('再生できない素材をスキップしました');
+   syncMedia();
+ };
+ try{
+   const file=await readMedia(r.id);
+   if(ticket!==gen)return;
+   if(!file){fail();return}
+   url=URL.createObjectURL(file);
+   if(r.image){
+     const p=$('photo');p.onerror=fail;p.src=url;p.hidden=false;armPhoto();
+   }else{
+     const v=$('film');v.muted=true;v.defaultMuted=true;v.loop=shown.length===1;
+     v.onerror=fail;v.onended=()=>{if(gen===ticket)advance(1)};v.src=url;v.hidden=false;
+     try{await v.play()}catch(e){
+       if(gen!==ticket)return;
+       if(e.name==='NotAllowedError'){visible(true);notify('画面をタップすると映像が始まります')}
+       else fail();
+     }
+   }
+ }catch{fail()}
+}
+function advance(delta){
+ if(!shown.length){notify('映像を追加してください');return}
+ syncMedia(shown[(assetIndex+delta+shown.length)%shown.length].id);
+}
+// 標準映像。実際の映像・写真がある間は描画ループを停止する。
+const laser=$('laser'), pen=laser.getContext('2d',{alpha:false});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let raf=0,previous=-1000;
+function drawOnce(){
+ cancelAnimationFrame(raf);raf=0;
+ if(!pen||$('ambient').hidden||document.hidden)return;
+ previous=-1000;paint(performance.now());
+}
+function paint(t){
+ if($('ambient').hidden||document.hidden)return;
+ if(!reduced.matches)raf=requestAnimationFrame(paint);
+ if(t-previous<49)return;
+ previous=t;
+ const scale=Math.min(1.3,1220/innerWidth,880/innerHeight);
+ const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale);
+ if(laser.width!==w||laser.height!==h){laser.width=w;laser.height=h}
+ const c=pen,x=w*.5,y=h*.48,a=color[current],v=t/1000;
+ c.globalAlpha=1;c.fillStyle='#02060b';c.fillRect(0,0,w,h);
+ function flare(px,py,r,alpha,tint=a){
+   const g=c.createRadialGradient(px,py,0,px,py,r);
+   g.addColorStop(0,tint);g.addColorStop(.28,tint+'5a');g.addColorStop(1,tint+'00');
+   c.globalAlpha=alpha;c.fillStyle=g;c.fillRect(px-r,py-r,2*r,2*r);
+ }
+ const line=(x1,y1,x2,y2,alpha,size=1,stroke=a)=>{
+   c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);
+   c.globalAlpha=alpha;c.strokeStyle=stroke;c.lineWidth=size;c.stroke();
+ };
+ flare(x,h*.61,w*.55,.12);
+ for(const side of [-1,1]){
+   c.save();c.translate(x,0);c.scale(side,1);
+   flare(w*.47,h*.25,h*.58,.2);
+   flare(w*.37,h*.64,h*.26,.27);
+   // 天井から伸びる扇形の光、床の反射
+   const sx=w*.455,sy=h*.19;
+   const end=w*(.03+.045*Math.sin(v*.38));
+   const g=c.createLinearGradient(sx,sy,w*.2,h*.82);
+   g.addColorStop(0,a+'b0');g.addColorStop(.42,a+'18');g.addColorStop(1,a+'00');
+   c.fillStyle=g;c.globalAlpha=.48;
+   c.beginPath();c.moveTo(sx,sy);c.lineTo(end,h*.74);c.lineTo(w*.26,h*1.04);c.fill();
+   for(let j=0;j<13;j++){
+     line(sx,sy,w*.18,h*(.36+j*.046+.08*Math.sin(v*.3)),.15-.009*j,.8,g);
+   }
+   for(let j=0;j<8;j++){
+     const f=Math.pow(((j+v*.36)%8)/8,2);
+     const px=w*(.255+.48*f),py=h*(.37-.66*f),base=h*(.565+.4*f);
+     const stroke=c.createLinearGradient(px,py,px,base);
+     stroke.addColorStop(0,a+'33');stroke.addColorStop(.65,a+'08');stroke.addColorStop(1,a+'cc');
+     line(px,py,px,base,.18+f*.6,1+f*4,stroke);
+     line(px,base,px-w*.057,base+h*.04,.33+f*.5,1+f*3);
+     line(px,py,px-w*.12,py-h*.11,.12+f*.6,1.2+f*3);
+   }
+   for(let j=0;j<14;j++)line(0,h*.535,w*.65,h*(.62+j*.078),.17,.9);
+   for(let j=0;j<20;j++){
+      const f=Math.pow(((j+v*1.4)%20)/20,2);
+      line(0,h*(.545+.52*f),x,h*(.545+.52*f),.055+.16*f);
+   }
+   for(let j=0;j<8;j++){
+     const px=w*(.325+j*.026),py=h*(.59+.016*j);
+     flare(px,py,22+j*3,.5);
+     flare(px,py,6+j*.6,.9,'#ecfffc');
+     line(px,py,px,h,.08,2+j*.3);
+   }
+   flare(sx,sy,h*.18,.7);flare(sx,sy,15,.9,'#ffffff');
+   line(sx-w*.1,sy,sx+w*.09,sy,.4,1);
+   c.restore();
+ }
+ for(let i=0;i<110;i++){
+   const k=(i*17.541)%1,px=((i*0.618+v*.003*(k-.5))%1+1)%1*w;
+   const py=((i*.2718-v*.022*(k+.4))%1+1)%1*h;
+   c.globalAlpha=.2+.33*k;c.fillStyle=i%3?a:'#fcffff';c.fillRect(px,py,1+k,1+k);
+ }
+ c.globalAlpha=1;
+ const shade=c.createRadialGradient(x,y,0,x,y,Math.max(w*.41,h*.36));
+ shade.addColorStop(0,'#03060ae6');shade.addColorStop(.61,'#03060a80');shade.addColorStop(1,'#03060a00');
+ c.fillStyle=shade;c.fillRect(0,0,w,h);
+}
+async function fullscreen(){
+ try{
+   if(document.fullscreenElement)await document.exitFullscreen();
+   else if(document.webkitFullscreenElement)document.webkitExitFullscreen();
+   else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+   else if(document.documentElement.webkitRequestFullscreen)document.documentElement.webkitRequestFullscreen();
+   else throw Error('not supported');
+ }catch{notify('Safariの共有から「ホーム画面に追加」して開くと、画面を広く使えます')}
+}
+async function awake(){
+ if(!navigator.wakeLock||releaseWake||document.hidden)return;
+ try{releaseWake=await navigator.wakeLock.request('screen');releaseWake.addEventListener('release',()=>releaseWake=null,{once:true})}catch{}
+}
+function showMusicChoice(){
+ const slot=current==='toast'?(step===6?'dance':'intro'):current;
+ if(!frameUrl||frameCat===current||open)return musicButton();
+ modal('playing','Apple Music',choose('switch',slot,slots[slot]+'のプレイリスト','primary')+
+ '<p class="hint">別のリストを開くと、今のプレーヤーは終了します。</p><div class="tray">'+button('reopen','今のプレーヤーを表示')+button('stop','再生を終了')+'</div>');
+}
+function press(cmd,k){
+ switch(cmd){
+  case 'media':editMedia();break;
+  case 'settings':showSetup();break;
+  case 'full':fullscreen();break;
+  case 'hide':visible(false);break;
+  case 'pin':setPin(!pinned);notify(pinned?'操作パネルを固定しました':'自動で隠します');break;
+  case 'music':showMusicChoice();break;
+  case 'fold':viewPlayer(false);break;
+  case 'reopen':dismiss();viewPlayer(true);break;
+  case 'switch':loadSlot(k);break;
+  case 'stop':stopMusic();dismiss();break;
+  case 'close':dismiss();break;
+  case 'links':editLinks();break;
+  case 'save-links':saveLinks();break;
+  case 'cast':case 'dance':editCollection(cmd);break;
+  case 'audition':{
+   const r=settings[dialog][+k];if(r.link)playLink(r.link,r.name);else loadSlot('intro');break;
+  }
+  case 'delete-item':
+   if(confirm('この登録を削除しますか？')){
+     settings[dialog].splice(+k,1);chosenCast=chosenDance=-1;save();editCollection(dialog);
+   }break;
+  case 'add-item':addItem();break;
+  case 'toast':shanko(+k);break;
+  case 'ready':chosenCast=+$('cast').value;chosenDance=+$('dance').value;step=1;mic=false;dismiss();panel();break;
+  case 'juice':juice(+k);break;
+  case 'category':editMedia(k);break;
+  case 'upload':$('files').click();break;
+  case 'display':case 'remove':case 'up':changeMedia(cmd,k);break;
+  case 'prev':case 'next':
+   if(!Stage.activeList(media,editorCat).length){notify('先に映像を追加してください');return}
+   dismiss();if(current!==editorCat)setCat(editorCat);else advance(cmd==='prev'?-1:1);visible(false);break;
+ }
+}
+$('files').addEventListener('change',e=>{const files=Array.from(e.target.files);e.target.value='';addMedia(files)});
+$('sheet').addEventListener('input',e=>{
+ if(e.target.id==='level'){
+   settings.fx=e.target.valueAsNumber/100;
+   setText('levelText',e.target.value+'%');
+   if(sfxGain)sfxGain.gain.setTargetAtTime(settings.fx,ctx.currentTime,.012);
+ }
+});
+$('sheet').addEventListener('change',e=>{
+ const id=e.target.id;
+ if(id==='delay')settings.seconds=+e.target.value;
+ else if(id==='photos'){settings.photo=+e.target.value;armPhoto()}
+ else if(id==='fit'){settings.fit=e.target.value==='contain';panel()}
+ else if(id!=='level')return;
+ save();
+});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button');if(busy)return;
+ if(e.target===$('sheet'))return dismiss();
+ if(!el)return;
+ if(el.id==='surface'){if(!dialog)visible(clean);return}
+ if(el.dataset.cat)setCat(el.dataset.cat);
+ else if(el.dataset.fx)sound(el);
+ else if(el.dataset.cmd)press(el.dataset.cmd,el.dataset.key);
+ schedule();
+});
+document.addEventListener('pointerdown',e=>{
+ fingers.add(e.pointerId);schedule();awake();
+ const film=$('film');
+ if(!film.hidden&&film.paused)film.play().catch(()=>{});
+},true);
+for(const k of ['pointerup','pointercancel'])window.addEventListener(k,e=>{fingers.delete(e.pointerId);schedule()},true);
+function release(){fingers.clear();schedule()}
+window.addEventListener('blur',release);
+document.addEventListener('visibilitychange',()=>{
+ release();drawOnce();
+ if(!document.hidden){
+   awake();
+   const f=$('film');
+   if(!f.hidden&&f.paused)f.play().catch(()=>notify('映像をタップしてください'));
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+   if(dialog)dismiss();else if(open)viewPlayer(false);else visible(clean);
+ }else if(!dialog&&clean&&e.key!=='Tab'){e.preventDefault();visible(true)}
+ else schedule();
+});
+window.addEventListener('resize',()=>{measure();drawOnce()});
+if('ResizeObserver' in window)new ResizeObserver(measure).observe($('dock'));
+async function start(){
+ panel();drawOnce();awake();
+ try{await openStorage();media=await readMedia()}catch{storage=null}
+ syncMedia();
+}
+start();
+
+</script>
+</body>
+</html>
